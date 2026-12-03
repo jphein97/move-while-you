@@ -143,6 +143,7 @@ main{padding:16px max(5vw,16px) 40px}
 .edmv{margin-top:6px}
 .panel h2{font-size:24px}
 .nowlink{display:flex;align-items:center;min-height:48px;margin-top:10px;color:var(--tealInk);font-weight:500;text-decoration:none}.nowlink::after{content:'→';margin-left:8px}
+.safe{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--wash);border-left:3px solid var(--sun);border-radius:4px 14px 14px 4px;padding:10px 14px;margin-bottom:14px;font-size:14px}.safe p{margin:0;flex:1 1 240px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .hrow b{font-weight:500}
 .sec{font-size:20px;margin:22px 0 8px}
@@ -433,10 +434,11 @@ async function delTip(id){if(S.mode==='db'){try{await S.db.collection('tips').do
 async function loadTips(){try{S.tips=docsOf(await S.db.collection('tips').get())}catch(e){}}
 
 const route=()=>{const r=location.hash.slice(1);return(HOSTED?['today','habits','library','tips']:['today','habits','library']).includes(r)?r:'today'};
+let safeSeen=false;try{safeSeen=localStorage.getItem('mwy.safe')==='1'}catch(e){}
 function render(){
   const r=route();
   document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  $('#view').innerHTML=({today:vToday,habits:vHabits,library:vLibrary,tips:vTips})[r]();
+  $('#view').innerHTML=(safeSeen?'':`<div class="safe" role="note"><p><b>Gentle moves only.</b> These are gentle, general ideas, not medical advice. Go slowly, skip anything that hurts or feels unsteady, and check with your doctor or therapist if you have an injury or health condition.</p><button class="btn ghost sm" data-act="safeok">Got it</button></div>`)+({today:vToday,habits:vHabits,library:vLibrary,tips:vTips})[r]();
 }
 const metaLine=h=>[POS[h.pos],WHERE[h.where],PRIV[h.who||'home'],HANDS[h.hands]].filter(Boolean).map(esc).join(' · ');
 function emptyBox(){return`<div class="empty"><h2>Start with what you already do</h2><p>Add the everyday things you do — brushing teeth, making coffee — and each one gets a small movement to go with it.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" data-act="seed">Add teeth, coffee, trash &amp; dinner</button><button class="btn ghost" data-act="new">Add my own habit</button></div></div>`}
@@ -459,7 +461,7 @@ function vToday(){
   for(const w of Object.keys(WHEN)){const hs=S.habits.filter(h=>h.when===w);if(hs.length)html+=`<h2 class="when">${WHEN[w]}</h2><div class="habs">${hs.map(h=>habRow(h,t)).join('')}</div>`}
   if(ex.length)html+=`<h2 class="when">Extra today</h2><div class="habs">${ex.map(x=>`<article class="hab on"><button class="chk" aria-pressed="true" aria-label="Remove: ${esc(x.name)}" data-act="unlog" data-v="${esc(x.id)}">${CHECK}</button><div class="hb"><div class="hn">${esc(x.name)} · one time</div><div class="mv"><span class="cue full">${(x.moves||[]).map(esc).join(', ')}</span></div></div><span></span></article>`).join('')}</div>`;
   html+=`<a class="nowlink" href="#library">Doing something else right now? Find a move</a>`;
-  return html+`<p class="note" style="margin-top:16px">Tap a move to see how. Gentle moves only — skip anything that hurts.</p>`;
+  return html+`<p class="note" style="margin-top:16px">Tap a move to see how. Gentle moves only: skip anything that hurts.</p>`;
 }
 function vHabits(){
   const list=S.habits.length?`<div class="habs">${S.habits.map(h=>`<div class="hrow"><div><b>${esc(h.name)}</b><div class="meta" style="margin:0">${esc(WHEN[h.when]||'')} · ${metaLine(h)}</div></div><button class="btn ghost sm" data-act="edit" data-id="${esc(h.id)}">Edit</button></div>`).join('')}</div>`:emptyBox();
@@ -468,7 +470,8 @@ function vHabits(){
   ${quick.length?`<h3 class="sec">Quick add</h3><div class="chips">${quick.map(q=>`<button class="chip" data-act="quick" data-v="${esc(q.name)}">+ ${esc(q.name)}</button>`).join('')}</div>`:''}
   <h3 class="sec">I want to improve my…</h3><div class="chips">${Object.entries(TYPE).map(([k,v])=>`<button class="chip" aria-pressed="${S.focus.includes(k)}" data-act="focus" data-v="${k}">${S.focus.includes(k)?'✓ ':''}${v}</button>`).join('')}</div><p class="meta">Choose any combination, or none for a mix of all three.</p>
   <h3 class="sec">Leave out moves that need…</h3><div class="chips">${LIMITS.map(l=>`<button class="chip" aria-pressed="${S.limits.includes(l.k)}" data-act="lim" data-v="${l.k}">${S.limits.includes(l.k)?'✕ ':''}${l.label}</button>`).join('')}</div>${S.skip.length?`<p class="sub" style="margin-top:14px">Single moves you’ve left out</p><div class="chips">${S.skip.map(n=>`<button class="chip" data-act="unskip" data-v="${esc(n)}">${esc(n)} · Bring back</button>`).join('')}</div>`:''}
-  <p class="note">${S.mode==='db'?'Saved to your account, so it follows you across devices.':'Saved in this browser.'}</p>`;
+  <p class="note">These are gentle, general ideas, not medical advice. Go slowly, skip anything that hurts or feels unsteady, and check with your doctor or therapist if you have an injury or health condition.</p>
+  <p class="note" style="margin-top:8px">${S.mode==='db'?'Saved to your account, so it follows you across devices.':'Saved in this browser.'}</p>`;
 }
 const DUR=[[/haircut|salon|barber/,30,'20–40 minutes'],[/pump gas|gas station|charge (my|the) car/,5,'about 5 minutes'],[/dentist|doctor|waiting room|appointment/,15,'10–20 minutes'],[/soccer|baseball|softball|basketball|practice|recital|stadium/,60,'about an hour'],[/risotto|stir|simmer/,20,'15–25 minutes'],[/pickup|pick up (my|the) (kid|son|daughter)/,10,'5–15 minutes'],[/elevator/,1,'about a minute'],[/microwave/,2,'1–2 minutes'],[/park the car/,2,'a minute or two'],[/teeth|floss/,2,'about 2 minutes'],[/stairs/,1,'about a minute'],[/hair/,3,'2–3 minutes'],[/episode|commercial|\bads?\b|ad break/,3,'2–3 minutes'],[/kettle|\btea\b/,4,'3–4 minutes'],[/coffee/,5,'4–5 minutes'],[/mail|trash|garbage|recycling/,3,'2–3 minutes'],[/wake/,5,'about 5 minutes'],[/dress/,5,'about 5 minutes'],[/plants|water the/,5,'about 5 minutes'],[/line|queue/,5,'5 minutes or so'],[/bus stop|wait for the (bus|train)/,8,'5–10 minutes'],[/wind down|fall asleep/,15,'10–20 minutes'],[/dish|laundry|fold|groceries/,15,'10–15 minutes'],[/phone|call/,15,'10–20 minutes'],[/dog|walk/,20,'15–30 minutes'],[/car trip|road trip/,60,'an hour or more'],[/bus|train|subway|metro|commute|ride|passenger|flight|plane/,25,'20–30 minutes'],[/cook|dinner|lunch|breakfast/,30,'20–40 minutes'],[/podcast|read|book/,30,'half an hour or so'],[/tv|movie|watch|\bshows?\b|game/,60,'an hour or more'],[/desk|computer|email|work|typing|meeting|zoom|video/,120,'hours, on and off'],[/bed|lying|lie down|nap/,60,'a long while']];
 function duration(text){const ac=actOf(text);if(ac)return{mins:ac.mins,label:ac.label};const t=(text||'').toLowerCase();const d=DUR.find(([r])=>r.test(t));return d?{mins:d[1],label:d[2]}:{mins:5,label:'a few minutes'}}
@@ -514,7 +517,7 @@ function vLibrary(){
     <p class="madlib">I’m ${sel('libWho',WPH,wh,'In private or in public?')}, ${sel('libPos',PPH,f,'Your position')}, while I ${actSelect('madWhile',S.madWhile,'What are you doing?')}, and I want to improve my <span class="tps" role="group" aria-label="What do you want to improve?">${Object.entries(TYPE).map(([k,v])=>`<label class="tp"><input type="checkbox" data-focus="${k}" ${S.focus.includes(k)?'checked':''}>${v.toLowerCase()}</label>`).join('')}</span>.</p>
     ${S.focus.length?'':'<p class="meta" style="margin:6px 0 0">Nothing ticked means a mix of all three.</p>'}
   </section>
-  <div class="planwrap">${body}</div>`;
+  <div class="planwrap">${body}</div>${P&&P.moves&&P.moves.length?'<p class="note" style="margin-top:12px">Gentle moves only: skip anything that hurts or feels unsteady.</p>':''}`;
 }
 function vTips(){
   const form=S.canTip?`<form class="card" id="tipForm" style="margin-top:18px"><h3>Add a tip</h3>
@@ -628,6 +631,7 @@ $('#view').addEventListener('click',e=>{
   else if(a==='unskip'){S.skip=S.skip.filter(x=>x!==b.dataset.v);saveFocus();render();toast('“'+b.dataset.v+'” is back in the mix')}
   else if(a==='planlog'&&S.plan&&S.plan.moves){const w=(S.madWhile||'').trim();S.extras=[...S.extras,{id:uid(),date:today(),name:w.charAt(0).toUpperCase()+w.slice(1),moves:S.plan.moves.map(m=>m.n)}];saveFocus();S.madWhile='';S.posManual=false;S.libPos='all';toast('Nice. Added to today');location.hash='#today'}
   else if(a==='unlog'){S.extras=S.extras.filter(x=>x.id!==b.dataset.v);saveFocus();render()}
+  else if(a==='safeok'){safeSeen=true;try{localStorage.setItem('mwy.safe','1')}catch(e){}render()}
   else if(a==='reshuffle'){S.reshuffle=true;render()}
   else if(a==='madsave'){const w=(S.madWhile||'').trim();if(!w){toast('Pick what you’re doing first');const i=$('#madWhile');i&&i.focus&&i.focus();return}
     openEditor(null);const nm=w.charAt(0).toUpperCase()+w.slice(1);const g=guess(w),ac=actOf(w);Object.assign(draft,{when:ac?ac.when:draft.when,name:nm,pos:S.libPos==='all'?g.pos:S.libPos,where:g.where,who:S.libWho,hands:g.hands,_touched:true});const pm=S.plan&&S.plan.moves&&S.plan.moves[0];draft.pick=pm?{name:pm.n,cue:pm.c,src:'Library',type:pm.t}:freshPick(draft);drawEditor()}
