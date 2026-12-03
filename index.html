@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Move While You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, gentle, trauma-informed warmth, echoing the practitioner's studio site
+   IDEA: a quiet day planner: everyday chores, each carrying one small, kind movement
+   PICTURE: a dusk sun over layered hills in the header; below it, today's routine as the working surface
+   COLOUR and TYPE: dusk olive band, white ground, deep teal #1c746b for actions, peach #ffd6a0 highlights; Gilda Display + Poppins
+   LAYOUT: sunset band with tabs, one airy column of leaf-cornered cards, editor as a bottom sheet */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1b1c16);--wash:light-dark(#f7f6f3,#202119);--ink:light-dark(#0f181f,#f1ede6);--muted:light-dark(#6f6f6f,#b9b4a8);
+--card:light-dark(#fff,#26271f);--soft:light-dark(#f1ede8,#303127);--line:light-dark(#e6e1da,#3b3c31);
+--teal:#1c746b;--tealInk:light-dark(#1c746b,#6cc3b6);--peach:#ffd6a0;--sun:light-dark(#a8612f,#f0b27a);
+--leaf:26px 6px 26px 6px;--leafS:18px 4px 18px 4px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.65 Poppins,system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:500}
+h1,h2,h3{font-family:"Gilda Display",Georgia,serif;font-weight:400;margin:0;line-height:1.12;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--peach);outline-offset:2px}
+header{position:relative;color:#fff;background:linear-gradient(#8d8264,#6e6a51 55%,#3e3d2e);padding:clamp(26px,5vw,52px) max(5vw,16px) 0;overflow:hidden}
+header .hills{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hwrap,main{position:relative;max-width:860px;margin:0 auto}
+.kick{font-family:"Gilda Display",Georgia,serif;color:var(--peach);font-size:clamp(20px,3vw,26px);line-height:1.2;margin-top:6px}
+header h1{font-size:clamp(38px,7vw,62px);text-transform:uppercase;letter-spacing:.02em}
+header p{margin:10px 0 0;max-width:46ch;font-size:15px;opacity:.92}
+nav{display:flex;gap:6px;margin-top:clamp(22px,4vw,40px);overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 14px;min-height:44px;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--peach);border-color:var(--peach)}
+main{padding:28px max(5vw,16px) 64px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+.btn{border:0;border-radius:var(--leafS);padding:10px 18px;min-height:44px;font-weight:500;font-size:14px;background:var(--soft)}
+.btn.pri{background:var(--teal);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid var(--line)}
+.btn[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.btn:disabled{opacity:.6;cursor:wait}
+.day{font-family:"Gilda Display",Georgia,serif;font-size:24px}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin:12px 0 4px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#3f9d8f);border-radius:9px;transition:width .5s}
+.group{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;margin-top:30px}
+.group>h2{font-size:22px;color:var(--sun);padding-top:18px}
+.cards{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--leaf);padding:20px;box-shadow:0 1px 0 rgb(0 0 0/.02),0 10px 26px -18px rgb(30 40 30/.25)}
+.card h3{font-size:24px}
+.meta{color:var(--muted);font-size:14px;margin-top:4px}
+.move{background:var(--wash);border-left:3px solid var(--teal);border-radius:4px 18px 18px 4px;padding:12px 16px;margin:16px 0}
+.move b{display:block;font-family:"Gilda Display",Georgia,serif;font-weight:400;font-size:20px;color:var(--tealInk)}
+.move small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.streak{font-size:13px;font-weight:500;color:var(--sun)}
+.empty{text-align:center;padding:44px 18px;background:var(--wash);border:1.5px dashed var(--line);border-radius:var(--leaf)}
+.empty h2{font-size:28px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;min-height:44px;font-weight:400;font-size:14px}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+label.f{display:block;font-weight:500;margin:18px 0 8px}
+input[type=text],input[type=number],textarea,select{width:100%;font-size:16px;font-weight:300;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{min-height:70px;resize:vertical}
+.sheet{position:fixed;inset:0;background:rgb(30 30 22/.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.on{display:flex}
+.panel{background:var(--bg);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:28px 28px 0 0;padding:24px max(4vw,16px) 30px}
+.panel h2{font-size:30px}
+.sugg{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:var(--leafS);padding:12px;width:100%}
+.opt[aria-pressed=true]{border-color:var(--teal);background:var(--wash)}
+.opt .dot{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--line);margin-top:3px}
+.opt[aria-pressed=true] .dot{border:6px solid var(--teal)}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 9px;border-radius:99px;background:var(--soft);color:var(--muted);margin-left:6px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:18px}
+.lib .card h3{font-size:20px}
+.note{color:var(--muted);font-size:14px;margin-top:40px}
+.quick{margin-top:14px}
+.tps{white-space:normal}.tp{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:99px;padding:2px 14px 2px 10px;margin:3px 6px 3px 0;font-size:.8em;line-height:1.5;min-height:42px;vertical-align:middle;cursor:pointer;background:var(--card)}
+.tp input{width:18px;height:18px;margin:0;accent-color:var(--teal)}
+.tp:has(input:checked){border-color:var(--teal);color:var(--tealInk)}
+.linkbtn{border:0;background:none;color:var(--tealInk);text-decoration:underline;font:inherit;font-weight:500;padding:10px 4px;min-height:44px}
+.planwrap{margin-top:22px}.plannote{font-size:17px;margin:0 0 14px}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:p}
+.plan li{position:relative;padding-left:58px}.plan li::before{counter-increment:p;content:counter(p);position:absolute;left:18px;top:18px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:500}
+.plan h3{font-size:21px}
+.guessline{margin:10px 0 0;font-size:15px}.guessline .mad{font-family:"Gilda Display",Georgia,serif;font-size:19px}
+.madcard{margin-top:18px;background:var(--wash)}
+.madlib{font-family:"Gilda Display",Georgia,serif;font-size:clamp(21px,3.4vw,27px);line-height:1.9;margin:0}
+.mad{font:inherit;color:var(--tealInk);background:transparent;border:0;border-bottom:2px solid var(--teal);border-radius:0;padding:0 22px 0 2px;min-height:44px;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%231c746b' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 4px center;max-width:100%}
+select.mad,input.mad{width:auto;font:inherit;color:var(--tealInk);border:0;border-bottom:2px solid var(--teal);border-radius:0;background-color:transparent;padding:0 22px 0 2px;display:inline-block;vertical-align:baseline;field-sizing:content}
+input.mad{width:9.5em;padding:0 2px;font-size:inherit}
+.mad option{font:16px Poppins,sans-serif;color:#0f181f}
+.actsel{max-width:100%}
+.madin{background-image:none;padding:0 2px;width:min(14em,100%);cursor:text}
+.madin::placeholder{color:var(--muted);opacity:.8}
+.filters{margin-top:18px}.fq+.fq{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.fq h3{font-size:19px;margin-bottom:10px}
+.sub{font-size:13px;color:var(--muted);margin:10px 0 6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--teal);color:#fff;padding:10px 18px;border-radius:var(--leafS);opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+@media(max-width:600px){.group{grid-template-columns:1fr;gap:2px}.group>h2{padding-top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* compact, one-screen layout */
+header{padding:14px max(5vw,16px) 0}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:14px}
+header h1{font-size:clamp(24px,4.5vw,36px)}
+.kick{font-size:15px;margin:0}
+nav{margin-top:0}
+main{padding:16px max(5vw,16px) 40px}
+.todayhd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.day{font-size:21px}
+.prog{margin:8px 0 2px}
+.when{font-size:18px;color:var(--sun);margin:16px 0 0}
+.habs{border-top:1px solid var(--line)}
+.hab{display:grid;grid-template-columns:44px minmax(0,1fr) 40px;column-gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--teal);background:transparent;color:transparent;display:grid;place-items:center;padding:0}
+.chk svg{width:20px;height:20px}
+.chk[aria-pressed=true]{background:var(--teal);color:#fff}
+.hb{cursor:pointer;min-width:0}
+.hn{font-size:13px;color:var(--muted);font-weight:400}
+.mv b{display:block;font-family:"Gilda Display",Georgia,serif;font-weight:400;font-size:18px;line-height:1.25;color:var(--tealInk)}
+.cue{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.45}
+.cue.full{display:block}
+.hab.on .mv{opacity:.55}
+.more{width:40px;height:44px;border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;padding:0;border-radius:10px}
+.acts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.btn.sm{min-height:40px;padding:6px 12px;font-size:13px}
+.iconbtn{border:1.5px solid var(--line);background:transparent;border-radius:var(--leafS);min-height:40px;padding:6px 12px;font-size:13px;font-weight:500}
+.madcard{padding:16px;margin-top:10px}
+.madlib{font-size:clamp(19px,3vw,24px);line-height:1.85}
+.planwrap{margin-top:14px}
+.plannote{font-size:15px;margin:0 0 6px}
+.plan{gap:0;border-top:1px solid var(--line)}
+.plan li{padding:6px 0 8px 40px;border-bottom:1px solid var(--line)}
+.plan li::before{left:0;top:10px;width:26px;height:26px;font-size:13px}
+.plan h3{font-size:18px}
+.plan p{font-size:14px;margin:2px 0 0!important}
+.plan .linkbtn{min-height:34px;padding:4px 0;font-size:13px}
+.plan .row.sp .meta{font-size:12px}
+.edlib{font-family:"Gilda Display",Georgia,serif;font-size:20px;line-height:1.9;margin:12px 0}
+.edmv{margin-top:6px}
+.panel h2{font-size:24px}
+.nowlink{display:flex;align-items:center;min-height:48px;margin-top:10px;color:var(--tealInk);font-weight:500;text-decoration:none}.nowlink::after{content:'→';margin-left:8px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.hrow b{font-weight:500}
+.sec{font-size:20px;margin:22px 0 8px}
+details.more-opts summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+@media(max-width:699px){
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding-bottom:env(safe-area-inset-bottom)}
+  nav a{flex:1;text-align:center;color:var(--muted);text-transform:none;letter-spacing:0;font-size:12px;border-bottom:0;border-top:3px solid transparent;padding:12px 2px}
+  nav a[aria-current=page]{color:var(--tealInk);border-top-color:var(--teal)}
+  main{padding-bottom:96px}
+  .kick{display:none}
+  #toast{bottom:84px}
+}
+</style>
+</head>
+<body>
+<header>
+<svg class="hills" viewBox="0 0 400 90" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><radialGradient id="sun" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#f3a865"/><stop offset="1" stop-color="#d9844a"/></radialGradient></defs><circle cx="330" cy="60" r="44" fill="#ffd6a0" opacity=".14"/><circle cx="330" cy="62" r="24" fill="url(#sun)"/><path d="M0 62 C60 50 120 58 180 54 S300 40 400 50 V90 H0Z" fill="#6f6b52" opacity=".85"/><path d="M0 74 C80 64 170 70 250 66 S350 62 400 66 V90 H0Z" fill="#55543f"/><path d="M0 84 C100 78 220 82 400 80 V90 H0Z" fill="#3e3d2e"/></svg>
+<div class="hwrap"><div class="brand"><h1>Move While You</h1><span class="kick">Everyday movement</span></div>
+  <nav id="nav"><a href="#today">Today</a><a href="#habits">My habits</a><a href="#library">Right now</a><a href="#tips">Coach tips</a></nav>
+</div></header>
+<main id="view"></main>
+<div class="sheet" id="sheet"><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="edTitle"></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPE={strength:'Strength',flex:'Flexibility',balance:'Balance'};
+const POS={stand:'Standing',sit:'Sitting',desk:'At a desk',ride:'Riding (passenger)',lie:'Lying down',walk:'Walking'};
+const WHERE={inside:'Inside',outside:'Outside'};
+const PRIV={home:'Private',public:'In public'};
+const HANDS={free:'Hands free',one:'One hand busy',both:'Both hands busy'};
+const WHEN={morning:'Morning',midday:'Midday',evening:'Evening'};
+const NEED={any:'Works with hands busy',one:'Needs one hand',free:'Needs both hands'};
+// h = hands needed: any | one | free ; w = any | inside | outside
+const TYPE_FIX={'Stand tall on transit':'balance','20-20-20 eye break':'flex','Finger spreads':'flex','Jaw release':'flex','Chair-back extension':'flex','Seated reach-and-twist':'flex','Split-stance hip stretch':'flex','Heel-toe rocks':'balance','Side-to-side weight shifts':'balance','Foot doming':'strength','Core brace breaths':'strength','Full arm-swing walk':'flex'};
+const LIB=[
+['Calf raises','Rise onto the balls of your feet, pause a beat, lower slowly. Repeat 10–15.',['stand'],'any','any','Calves'],
+['Slow-lower calf raises','Up in one count, down in three. The slow lowering is the work.',['stand'],'any','any','Calves'],
+['Single-leg balance','Stand on one foot for 20–30 seconds, then switch. Stay near a counter.',['stand'],'any','any','Balance'],
+['Heel-to-toe stance','Put one foot directly in front of the other and hold steady. Swap feet halfway.',['stand'],'any','any','Balance'],
+['Mini squats','Sit your hips back a few inches, knees over toes, then stand tall.',['stand'],'any','any','Legs'],
+['Heel-toe rocks','Rock back onto your heels lifting your toes, then forward onto your toes.',['stand'],'any','any','Ankles'],
+['Toe lifts','Keep heels down and lift your toes toward your shins. Repeat 10–15.',['stand','sit'],'any','any','Shins'],
+['Glute squeezes','Squeeze your glutes for 5 seconds, then fully relax. Repeat 10.',['stand','sit','lie'],'any','any','Hips'],
+['Side-to-side weight shifts','Slowly shift your weight from one foot to the other, pausing on each side.',['stand'],'any','any','Hips'],
+['Marching in place','Lift one knee, then the other, at an easy pace. Stand tall.',['stand'],'any','inside','Hips'],
+['Chin tucks','Glide your chin straight back, making a gentle double chin. Hold 3 seconds.',['stand','sit','lie','walk'],'any','any','Neck'],
+['Shoulder rolls','Roll your shoulders up, back and down in slow circles. Then reverse.',['stand','sit','walk'],'any','any','Shoulders'],
+['Tall posture check','Stack ears over shoulders over hips. Breathe into your ribs for three breaths.',['stand','sit','walk'],'any','any','Posture'],
+['Split-stance hip stretch','Step one foot back, tuck your tailbone and feel the front of that hip open.',['stand'],'any','any','Hip flexors'],
+['Side leg lifts','Hold the counter and lift one leg out to the side slowly. 8–10 each side.',['stand'],'one','inside','Hips'],
+['Standing quad stretch','Hold the counter, catch one ankle behind you, knees together. 20 seconds each.',['stand'],'one','any','Thighs'],
+['Neck side stretch','Drop one ear toward your shoulder and breathe. 20 seconds each side.',['stand','sit'],'one','any','Neck'],
+['Counter push-ups','Hands on the counter edge, body straight, lower your chest and press away.',['stand'],'free','inside','Arms'],
+['Wall sit','Back against the wall, slide down to a comfortable bend and hold 20–30 seconds.',['stand'],'free','inside','Legs'],
+['Doorway chest stretch','Forearms on the door frame, step through gently until your chest opens.',['stand'],'free','inside','Chest'],
+['Curb calf stretch','Let one heel drop off a curb or step edge and hold 20–30 seconds.',['stand','walk'],'any','outside','Calves'],
+['Suitcase carry','Carry the bag at your side, ribs stacked and level — don’t lean away from it.',['walk'],'one','any','Core'],
+['Long, tall strides','Take slightly longer steps and push off through your big toe.',['walk'],'any','any','Hips'],
+['Walking lunges','Take 5–6 slow lunge steps, back knee lowering toward the ground.',['walk'],'any','outside','Legs'],
+['Heel-to-toe walk','Walk a few steps placing heel directly in front of toe, like a tightrope.',['walk'],'any','any','Balance'],
+['Seated marches','Sit tall and lift one knee, then the other. 10 each side.',['sit'],'any','any','Hips'],
+['Seated leg extensions','Straighten one knee, squeeze your thigh for 3 seconds, lower. 10 each.',['sit'],'any','any','Thighs'],
+['Seated heel lifts','Feet flat, lift both heels as high as you can, then lower. Repeat 15.',['sit'],'any','any','Calves'],
+['Ankle circles','Lift one foot and draw slow circles each way. Switch feet.',['sit','lie'],'any','any','Ankles'],
+['Sit-to-stand','Stand up from the chair without using your hands, then sit down slowly.',['sit'],'free','any','Legs'],
+['Seated figure-four','Rest one ankle on the opposite knee and hinge forward slightly.',['sit'],'free','any','Hips'],
+['Seated twist','Sit tall and turn your ribs to one side, hand on the chair back. Breathe.',['sit'],'one','any','Spine'],
+['Pelvic tilts','Knees bent, gently flatten your low back into the floor, then release.',['lie'],'any','inside','Low back'],
+['Glute bridges','Knees bent, press through your heels and lift your hips. Lower slowly.',['lie'],'any','inside','Hips'],
+['Knees side to side','Knees bent together, let them sway slowly side to side.',['lie'],'any','any','Spine'],
+['Foot doming','Without curling your toes, lift the arch of your foot off the floor. Hold 3 seconds, 10 each.',['stand','sit'],'any','any','Feet'],
+['Hip hinge hold','Soften your knees and push your hips back, flat back, until you feel your hamstrings. Hold 5 breaths.',['stand'],'any','any','Hamstrings'],
+['Ankle alphabet balance','Stand on one leg and trace the alphabet in the air with the other foot.',['stand'],'any','inside','Balance'],
+['Standing pelvic tilts','Gently tuck and untuck your pelvis, like rocking a bowl of water.',['stand'],'any','any','Low back'],
+['Core brace breaths','Exhale fully and gently firm your belly, as if bracing for a light poke. Hold for 3 breaths.',['stand','sit','lie','walk'],'any','any','Core'],
+['Slow belly breathing','In through your nose for 4 counts, out for 6, letting your belly rise.',['stand','sit','lie'],'any','any','Relax'],
+['Rib side shifts','Keep your hips still and slide your ribcage side to side, slowly.',['stand','sit'],'any','any','Spine'],
+['Hip hikes','Stand on one leg and gently lift and lower the opposite hip. 10 each side.',['stand'],'any','inside','Hips'],
+['Back toe taps','Tap one foot straight back behind you, squeezing that glute. Alternate, 10 each.',['stand'],'any','any','Glutes'],
+['Side lunge shifts','Feet wide, shift into one bent knee with the other leg straight. Alternate sides.',['stand'],'any','inside','Inner thighs'],
+['Shoulder blade squeezes','Draw your shoulder blades back and down, hold 3 seconds. Repeat 10.',['stand','sit','walk'],'any','any','Upper back'],
+['Split squat pulses','Hold the counter, stagger your feet and lower a few inches, then rise. 8 each side.',['stand'],'one','inside','Legs'],
+['Standing hamstring curls','Hold the counter and bring one heel toward your seat. 10 each side.',['stand'],'one','inside','Hamstrings'],
+['Leg swings','Hold the counter and swing one leg gently front to back. 10 each side.',['stand'],'one','inside','Hips'],
+['Hand-on-wall calf stretch','One hand on the wall, step a foot back, heel down, and lean in. 20 seconds each.',['stand'],'one','inside','Calves'],
+['Wall angels','Back against the wall, slide your arms up and down, keeping contact.',['stand'],'free','inside','Shoulders'],
+['Overhead side reach','Reach both arms up, grow tall, then lean gently to each side.',['stand','sit'],'free','any','Sides'],
+['Arm circles','Arms out to the sides, draw small circles forward, then backward. 10 each way.',['stand','walk'],'free','any','Shoulders'],
+['Wrist circles','Interlace your fingers and roll your wrists slowly both directions.',['stand','sit'],'free','any','Wrists'],
+['Step-ups','Step up onto a stair or curb with one foot, then back down. 8 each side.',['stand','walk'],'any','any','Legs'],
+['Tiptoe walk','Walk 10 steps up on the balls of your feet.',['walk'],'any','any','Calves'],
+['Heel walk','Walk 10 steps on your heels with your toes lifted.',['walk'],'any','any','Shins'],
+['Full arm-swing walk','Let your arms swing freely from the shoulders as you walk.',['walk'],'free','any','Shoulders'],
+['Breathing walk','Breathe in for 3 steps, out for 4 steps.',['walk'],'any','any','Relax'],
+['Side steps','Sidestep 5–10 steps each way with soft knees.',['walk'],'any','outside','Hips'],
+['Backward steps','Take 6–8 slow steps backward on a clear, flat path.',['walk'],'any','outside','Balance'],
+['Seated hamstring stretch','Straighten one leg, heel on the floor, and hinge forward from your hips.',['sit'],'any','any','Hamstrings'],
+['Seated cat-cow','Hands on your knees, round your back, then gently arch it. 8 slow rounds.',['sit'],'free','any','Spine'],
+['Seated side bend','Reach one arm overhead and lean to the opposite side. 20 seconds each.',['sit'],'one','any','Sides'],
+['Pillow knee squeeze','Squeeze a pillow or rolled towel between your knees for 5 seconds. Repeat 10.',['sit','lie'],'any','any','Inner thighs'],
+['Seated hip press','Hands on the outside of your knees, press out against them for 5 seconds.',['sit'],'free','any','Hips'],
+['Clamshells','On your side, knees bent, lift your top knee with feet together. 10 each side.',['lie'],'any','inside','Hips'],
+['Single knee hug','Hug one knee toward your chest, other leg long. 20 seconds each.',['lie'],'free','any','Low back'],
+['Dead bug','On your back, knees up, slowly lower one heel toward the floor, low back down.',['lie'],'any','inside','Core'],
+['Heel slides','Slide one heel away until the leg is straight, then back. 10 each side.',['lie'],'any','any','Hips'],
+['Straight leg raises','One knee bent, lift the straight leg to the height of the bent knee. 8 each.',['lie'],'any','inside','Thighs'],
+['Floor snow angels','Slide your arms and legs out and back in along the floor or bed.',['lie'],'free','inside','Shoulders'],
+['Lying chest opener','On your back, arms out like a T, palms up. Breathe for 30 seconds.',['lie'],'free','any','Chest'],
+['Water-jug curls','Hold a full water jug or heavy can in each hand and curl slowly up and down. 10–12.',['stand','sit'],'free','inside','Arms'],
+['Water-jug shoulder press','Hold a jug at shoulder height and press it overhead, ribs down. 8–10 each arm.',['stand','sit'],'free','inside','Shoulders'],
+['Jug row','One hand on the counter, hinge forward and row a jug up toward your ribs. 10 each side.',['stand'],'free','inside','Upper back'],
+['Chair lift','Hinge at the hips, grip a light kitchen chair by the seat and stand up tall with it. Lower slowly. 6–8.',['stand'],'free','inside','Back & legs'],
+['Grocery-bag carry','Carry a bag in each hand, shoulders down and back, standing tall the whole way.',['walk'],'free','any','Grip & core'],
+['Head half-circles','Drop your chin, then roll slowly ear to ear in a half circle. 5 each way, no full rolls back.',['stand','sit'],'any','any','Neck'],
+['Arm-over side bend','Reach one arm up and over your head and lean the other way. 20 seconds each side.',['stand','sit'],'one','any','Sides'],
+['Upper-back stretch','Clasp your hands in front, round your upper back and push your hands away.',['stand','sit'],'free','any','Upper back'],
+['Behind-back chest stretch','Clasp your hands behind you and gently lift them, chest proud.',['stand','sit'],'free','any','Chest'],
+['Standing side sway','Stand tall and sway your hips gently side to side, letting your spine move.',['stand'],'any','any','Spine'],
+['20-20-20 eye break','Every 20 minutes, look at something 20 feet away for 20 seconds and blink slowly.',['desk','sit','stand'],'any','any','Eyes'],
+['Forearm stretch','Arm straight, palm up, gently draw your fingers back with the other hand. 20 seconds each.',['desk','sit','stand'],'free','any','Forearms'],
+['Finger spreads','Spread your fingers wide for 3 seconds, then make a soft fist. 10 rounds.',['desk','sit'],'free','any','Hands'],
+['Prayer wrist stretch','Palms together at your chest, slowly lower your hands until your wrists stretch.',['desk','sit','stand'],'free','any','Wrists'],
+['Chair-back extension','Hands behind your head, lean back over the top of your chair, chest lifting.',['desk'],'free','inside','Upper back'],
+['Elbows-wide chest opener','Hands behind your head, open your elbows wide and lift your chest. Hold 5 breaths.',['desk','sit'],'free','any','Chest'],
+['Under-desk toe taps','Tap your toes quickly for 20 seconds while you read or listen.',['desk','sit'],'any','any','Shins'],
+['Seated ab brace','Sit tall, draw your belly in and hold 10 seconds while you keep working. Repeat 5.',['desk','sit'],'any','any','Core'],
+['Jaw release','Let your teeth part, tongue resting, and soften your jaw for 5 slow breaths.',['desk','sit','stand','lie'],'any','any','Jaw'],
+['Chair-edge hip flexor stretch','Turn sideways on the chair edge, slide one leg back, knee down, chest tall.',['desk'],'any','inside','Hip flexors'],
+['Stand-up reset','Each time you finish a task, stand, reach up tall, and sit back down slowly.',['desk'],'free','inside','Legs'],
+['Desk push-ups','Stand, hands on a sturdy desk edge, lower your chest and press away. 8–10.',['desk','stand'],'free','inside','Arms'],
+['Under-desk leg lifts','Straighten both legs under the desk, hold 5 seconds, lower. Repeat 8.',['desk'],'any','inside','Thighs'],
+['Seated reach-and-twist','Reach one arm across your body to the opposite chair arm and turn gently.',['desk','sit'],'one','any','Spine'],
+['Knee-to-knee squeeze','Press your knees together firmly for 5 seconds, then relax. Repeat 10.',['ride','sit','desk'],'any','any','Inner thighs'],
+['Headrest press','If there’s a headrest, press the back of your head gently into it for 5 seconds. Repeat 5.',['ride'],'any','any','Neck'],
+['Stop-to-stop heel lifts','Lift both heels while the bus or train is moving, lower them at each stop.',['ride'],'any','any','Calves'],
+['Strap grip squeezes','Squeeze a bag strap or your own hand firmly for 5 seconds, then let go. 10 rounds.',['ride','sit'],'one','any','Grip'],
+['Breathing between stops','Breathe in for 4 and out for 6, one slow round between each stop or exit.',['ride'],'any','any','Relax'],
+['Stand tall on transit','If you’re standing, hold the rail, soften your knees and let your core keep you steady.',['ride'],'one','any','Balance'],
+['Ankle pumps','Point and flex your feet slowly, 15–20 times.',['lie','sit'],'any','any','Ankles']
+].map(([n,c,p,h,w,f],i)=>({id:'m'+i,n,c,p,h,w,f,t:typeOf(n)}));
+const RIDE=new Set(['Chin tucks','Shoulder rolls','Tall posture check','Glute squeezes','Toe lifts','Seated heel lifts','Ankle circles','Core brace breaths','Slow belly breathing','Shoulder blade squeezes','Foot doming','Jaw release','20-20-20 eye break','Seated ab brace','Under-desk toe taps','Finger spreads','Seated marches','Neck side stretch','Forearm stretch','Prayer wrist stretch','Wrist circles','Head half-circles','Ankle pumps']);
+LIB.forEach(m=>{if(RIDE.has(m.n)&&!m.p.includes('ride'))m.p.push('ride')});
+const DISCREET=new Set([...RIDE,'Calf raises','Slow-lower calf raises','Toe lifts','Side-to-side weight shifts','Heel-to-toe stance','Long, tall strides','Breathing walk','Suitcase carry','Grocery-bag carry','Stand tall on transit','Knee-to-knee squeeze','Strap grip squeezes','Stop-to-stop heel lifts','Breathing between stops','Headrest press','Forearm stretch','Prayer wrist stretch']);
+['Seated marches','Head half-circles'].forEach(n=>DISCREET.delete(n));
+LIB.forEach(m=>{m.d=DISCREET.has(m.n)});
+function typeOf(n){
+  if(TYPE_FIX[n])return TYPE_FIX[n];
+  if(/balance|stance|heel-to-toe|alphabet|backward|tiptoe walk|heel walk/i.test(n))return'balance';
+  if(/stretch|reach|twist|circles|rolls|bend|sway|side to side|cat-cow|opener|chin tuck|knee hug|swings|tilts|figure-four|angels|breath|posture|rib side|ankle pumps|half-circles|doming|hip hinge hold/i.test(n))return'flex';
+  return'strength';
+}
+const SEEDS=[
+{name:'Brush my teeth',when:'morning',pos:'stand',where:'inside',hands:'one',who:'home',notes:''},
+{name:'Make coffee',when:'morning',pos:'stand',where:'inside',hands:'one',who:'home',notes:''},
+{name:'Take out the trash',when:'evening',pos:'walk',where:'outside',hands:'one',who:'home',notes:''},
+{name:'Cook dinner',when:'evening',pos:'stand',where:'inside',hands:'both',who:'home',notes:''}];
+
+const ACT=[{g:'Morning',n:'wake up in bed',when:'morning',pos:'lie',where:'inside',who:'home',hands:'free',mins:5,label:'about 5 minutes'},{g:'Morning',n:'brush my teeth',when:'morning',pos:'stand',where:'inside',who:'home',hands:'one',mins:2,label:'about 2 minutes'},{g:'Morning',n:'brush my hair',when:'morning',pos:'stand',where:'inside',who:'home',hands:'one',mins:3,label:'2–3 minutes'},{g:'Kitchen',n:'wait for the kettle',when:'morning',pos:'stand',where:'inside',who:'home',hands:'free',mins:4,label:'3–4 minutes'},{g:'Kitchen',n:'make coffee',when:'morning',pos:'stand',where:'inside',who:'home',hands:'one',mins:5,label:'4–5 minutes'},{g:'Kitchen',n:'wait for the microwave',when:'midday',pos:'stand',where:'inside',who:'home',hands:'free',mins:2,label:'1–2 minutes'},{g:'Kitchen',n:'wait for the toaster',when:'morning',pos:'stand',where:'inside',who:'home',hands:'free',mins:3,label:'2–3 minutes'},{g:'Kitchen',n:'stir a pot',when:'evening',pos:'stand',where:'inside',who:'home',hands:'one',mins:15,label:'10–20 minutes'},{g:'Kitchen',n:'cook dinner',when:'evening',pos:'stand',where:'inside',who:'home',hands:'both',mins:30,label:'20–40 minutes'},{g:'Kitchen',n:'wash the dishes',when:'evening',pos:'stand',where:'inside',who:'home',hands:'both',mins:15,label:'10–15 minutes'},{g:'Kitchen',n:'put groceries away',when:'evening',pos:'stand',where:'inside',who:'home',hands:'both',mins:10,label:'about 10 minutes'},{g:'Around the house',n:'fold laundry',when:'evening',pos:'stand',where:'inside',who:'home',hands:'both',mins:15,label:'10–15 minutes'},{g:'Around the house',n:'water the plants',when:'morning',pos:'stand',where:'inside',who:'home',hands:'one',mins:5,label:'about 5 minutes'},{g:'Around the house',n:'take out the trash',when:'evening',pos:'walk',where:'outside',who:'home',hands:'one',mins:3,label:'2–3 minutes'},{g:'Around the house',n:'get the mail',when:'midday',pos:'walk',where:'outside',who:'home',hands:'one',mins:3,label:'2–3 minutes'},{g:'Around the house',n:'walk the dog',when:'morning',pos:'walk',where:'outside',who:'public',hands:'one',mins:20,label:'15–30 minutes'},{g:'Work',n:'work at my desk',when:'midday',pos:'desk',where:'inside',who:'home',hands:'both',mins:120,label:'hours, on and off'},{g:'Work',n:'sit in video calls',when:'midday',pos:'desk',where:'inside',who:'home',hands:'free',mins:30,label:'about half an hour'},{g:'Work',n:'take phone calls',when:'midday',pos:'stand',where:'inside',who:'home',hands:'one',mins:15,label:'10–20 minutes'},{g:'Work',n:'sit in a meeting',when:'midday',pos:'desk',where:'inside',who:'public',hands:'free',mins:45,label:'30–60 minutes'},{g:'Out and about',n:'wait in line',when:'midday',pos:'stand',where:'inside',who:'public',hands:'one',mins:5,label:'5 minutes or so'},{g:'Out and about',n:'wait for the elevator',when:'midday',pos:'stand',where:'inside',who:'public',hands:'one',mins:1,label:'about a minute'},{g:'Out and about',n:'take the stairs',when:'midday',pos:'walk',where:'inside',who:'public',hands:'one',mins:1,label:'about a minute'},{g:'Out and about',n:'wait at the bus stop',when:'morning',pos:'stand',where:'outside',who:'public',hands:'one',mins:8,label:'5–10 minutes'},{g:'Out and about',n:'ride the bus or train',when:'morning',pos:'ride',where:'inside',who:'public',hands:'one',mins:25,label:'20–30 minutes'},{g:'Out and about',n:'ride in a car as a passenger',when:'midday',pos:'ride',where:'inside',who:'home',hands:'free',mins:30,label:'half an hour or more'},{g:'Out and about',n:'sit in the car after parking',when:'midday',pos:'sit',where:'inside',who:'home',hands:'free',mins:2,label:'a minute or two'},{g:'Out and about',n:'pump gas',when:'midday',pos:'stand',where:'outside',who:'public',hands:'one',mins:5,label:'about 5 minutes'},{g:'Out and about',n:'sit in a waiting room',when:'midday',pos:'sit',where:'inside',who:'public',hands:'free',mins:15,label:'10–20 minutes'},{g:'Out and about',n:'get a haircut',when:'midday',pos:'sit',where:'inside',who:'public',hands:'free',mins:30,label:'20–40 minutes'},{g:'Out and about',n:'watch a kid’s game or practice',when:'evening',pos:'sit',where:'outside',who:'public',hands:'free',mins:60,label:'about an hour'},{g:'Relaxing',n:'watch TV',when:'evening',pos:'sit',where:'inside',who:'home',hands:'free',mins:60,label:'an hour or more'},{g:'Relaxing',n:'wait between episodes',when:'evening',pos:'sit',where:'inside',who:'home',hands:'free',mins:3,label:'2–3 minutes'},{g:'Relaxing',n:'listen to a podcast',when:'midday',pos:'sit',where:'inside',who:'home',hands:'free',mins:30,label:'half an hour or so'},{g:'Relaxing',n:'read a book',when:'evening',pos:'sit',where:'inside',who:'home',hands:'one',mins:30,label:'half an hour or so'},{g:'Relaxing',n:'scroll on my phone',when:'evening',pos:'sit',where:'inside',who:'home',hands:'one',mins:15,label:'10–20 minutes'},{g:'Bedtime',n:'wind down in bed',when:'evening',pos:'lie',where:'inside',who:'home',hands:'free',mins:15,label:'10–20 minutes'}];
+const capF=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+const actOf=t=>ACT.find(a=>a.n===(t||'').trim().toLowerCase());
+const QUICK=ACT.map(a=>({name:capF(a.n),when:a.when,pos:a.pos,where:a.where,who:a.who,hands:a.hands}));
+function guess(text){
+  const t=(text||'').toLowerCase().trim(),q=QUICK.find(x=>x.name.toLowerCase()===t);
+  if(q)return{pos:q.pos,where:q.where,who:q.who,hands:q.hands};
+  const has=r=>r.test(t);let pos='stand';
+  if(has(/\b(desk|computer|laptop|email|typing|zoom|video call|meeting|spreadsheet)/))pos='desk';
+  else if(has(/\b(bus|train|subway|metro|tram|ferry|plane|flight|passenger|uber|lyft|taxi|commute)/))pos='ride';
+  else if(has(/\b(bed|wake|waking|lying|lie down|nap|fall asleep|wind down)/))pos='lie';
+  else if(has(/\b(walk|walking|stairs|mail|trash|garbage|recycling|dog|errand|hike)/))pos='walk';
+  else if(has(/\b(sit|sitting|seated|waiting room|haircut)/))pos='sit';
+  else if(has(/\b(tv|watch|episode|shows?\b|movie|podcast|read|book|couch|sofa|eat|meal|breakfast|lunch|park the car|knit|game)/))pos='sit';
+  const where=has(/\b(soccer|baseball|softball|practice|field|sidelines|pump gas|gas station|pickup|outside|yard|garden|mail|trash|garbage|recycling|dog|bus stop|park\b|hike|porch|balcony)/)||(pos==='walk'&&!has(/\b(stairs|hall|office|house|inside)/))?'outside':'inside';
+  const who=has(/\b(haircut|salon|barber|dentist|doctor|pharmacy|waiting room|appointment|pump gas|gas station|soccer|baseball|softball|basketball|practice|recital|stadium|pickup|line|queue|bus|train|subway|metro|tram|ferry|plane|flight|elevator|stairs|store|shop|office|meeting|airport|bus stop|gym|class|waiting room|dog|to work|to school|downtown|street|sidewalk|errand)/)&&!has(/\b(passenger|car trip|road trip)/)?'public':'home';
+  const hands=has(/\b(cook|dinner|dish|laundry|groceries|typing|desk|computer|laptop|email|knit|chop|fold|spreadsheet)/)?'both':has(/\b(stir|teeth|coffee|tea|phone|call|hair|trash|garbage|recycling|water|dog|mail|bus|train|subway|line|elevator|stairs|bag|umbrella|eat|drink|read|book)/)?'one':'free';
+  return{pos,where,who,hands};
+}
+const LIMITS=[
+ {k:'oneleg',label:'Standing on one leg',re:/single-leg|one leg|on one foot|hip hikes|alphabet|quad stretch|leg swings|side leg lifts|hamstring curls|back toe taps/i},
+ {k:'knees',label:'Squats and lunges',re:/squat|lunge|sit-to-stand|wall sit|step-ups|stand-up reset/i},
+ {k:'balance',label:'Balance walking',re:/heel-to-toe|tiptoe walk|heel walk|backward|tightrope|tandem/i},
+ {k:'overhead',label:'Reaching overhead',re:/overhead|shoulder press|angels|side reach|arm-over|reach up/i},
+ {k:'hands',label:'Weight on hands or wrists',re:/push-ups|prayer wrist|counter push/i},
+ {k:'neck',label:'Neck movements',re:/neck|head half|chin tuck|headrest/i},
+ {k:'lifting',label:'Lifting or carrying',re:/jug|chair lift|carry/i},
+ {k:'floor',label:'Exercises lying on the floor',re:/glute bridges|dead bug|clamshells|straight leg raises|snow angels|pelvic tilts$/i}];
+const allowed=(name,cue)=>!S.skip.includes(name)&&!S.limits.some(k=>{const L=LIMITS.find(l=>l.k===k);return L&&L.re.test(name+' '+(cue||''))});
+const HOSTED=!!(window.claude&&window.claude.use);
+const S={mode:'local',db:null,uid:null,habits:[],tips:[],canTip:true,libPos:'all',libType:'all',libWho:'home',focus:[],limits:[],skip:[],extras:[]};
+const LK='mwy.habits',TK='mwy.tips',FK='mwy.focus';
+const lget=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
+const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+const docsOf=s=>{const d=(s&&s.docs)||(Array.isArray(s)?s:[]);return d.map(x=>typeof x.data==='function'?{...x.data(),id:x.id}:x)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+
+const handsOk=(need,busy)=>need==='any'||(need==='one'&&busy!=='both')||(need==='free'&&busy==='free');
+const fitsWhere=(w,h)=>!w||w==='any'||w===h.where;
+const posOk=(ps,pos)=>ps.includes(pos)||(pos==='desk'&&ps.includes('sit'));
+const isDriving=h=>/\bdriv/i.test(h.name||'')&&!/passenger|riding/i.test(h.name||'')&&h.pos!=='ride';
+const KEYUNSAFE=/\b(shower|bath|bathe|ladder|cycling|biking|bike ride|chainsaw|mow|skateboard)/i;
+const unsafeText=h=>isDriving(h)?'No moves while you’re driving. Keep your focus on the road, and try “after I park the car” instead.':(h.unsafe||(KEYUNSAFE.test(h.name||'')?'Better to skip extra movement during this one. Try a few moves right before or after instead.':''));
+const INTERP={};try{Object.assign(INTERP,JSON.parse(localStorage.getItem('mwy.interp')||'{}'))}catch(e){}
+let interpCtl=null;
+async function interpret(text){
+  const k=text.trim().toLowerCase();if(!k)return null;
+  if(INTERP[k])return INTERP[k];
+  if(S.noSample)return null;
+  const sample=await use('sample');if(!sample){S.noSample=true;return null}
+  if(interpCtl)interpCtl.abort();const ctl=new AbortController();interpCtl=ctl;
+  const prompt=`An app suggests small, gentle movements people can do while doing an everyday activity. Read the activity and describe the typical situation.
+Activity: "${text.replace(/"/g,"'").slice(0,80)}"
+Reply with ONLY a JSON object with these keys:
+"pos": one of "stand","sit","desk","ride","lie","walk" (desk = seated at a desk or table working; ride = passenger in a vehicle),
+"where": "inside" or "outside",
+"who": "home" or "public" (public = other people around who aren't family or friends, e.g. stores, transit, offices, events, waiting rooms),
+"hands": "free", "one" or "both" (how busy their hands typically are),
+"minutes": typical duration as a number,
+"label": short duration in words like "3–4 minutes" or "an hour or more",
+"safe": false only if extra movement during this activity would be unsafe (driving, operating machinery, showering or bathing, carrying something hot, cycling, climbing a ladder), otherwise true,
+"reason": if not safe, one short friendly sentence saying why and suggesting moves right before or after instead; otherwise "".`;
+  try{
+    let v;const opts={modelTier:'quick',signal:ctl.signal};
+    if(typeof sample.json==='function')v=await sample.json(prompt,opts);
+    else{const r=await sample(prompt,opts);const t=r.text||'';v=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}
+    if(!v||!POS[v.pos])return null;
+    const out={pos:v.pos,where:v.where==='outside'?'outside':'inside',who:v.who==='public'?'public':'home',hands:['free','one','both'].includes(v.hands)?v.hands:'free',mins:Math.max(1,Math.min(600,+v.minutes||5)),label:String(v.label||'a few minutes').slice(0,40),safe:v.safe!==false,reason:String(v.reason||'').slice(0,220)};
+    INTERP[k]=out;try{const ks=Object.keys(INTERP);if(ks.length>200)delete INTERP[ks[0]];localStorage.setItem('mwy.interp',JSON.stringify(INTERP))}catch(e){}
+    return out;
+  }catch(e){if(e&&e.code==='not_granted')S.noSample=true;return null}
+}
+function suggestions(h){
+  if(unsafeText(h))return[];
+  const coach=S.tips.filter(t=>(!t.pos||!t.pos.length||posOk(t.pos,h.pos))&&handsOk(t.hands||'any',h.hands)&&fitsWhere(t.where,h)&&(h.who!=='public'||t.discreet)).map(t=>({name:t.name,cue:t.cue,src:'Coach',type:t.type||''}));
+  const ai=(h.ideas||[]).map(i=>({name:i.name,cue:i.cue,src:'Claude',type:i.type||''}));
+  const lib=LIB.filter(m=>posOk(m.p,h.pos)&&handsOk(m.h,h.hands)&&fitsWhere(m.w,h)&&(h.who!=='public'||m.d)).map(m=>({name:m.n,cue:m.c,src:'Library',type:m.t}));
+  const own=h.pick&&h.pick.src==='Mine'?[h.pick]:[];
+  return[...own,...coach,...ai,...lib].filter(x=>x.src==='Mine'||allowed(x.name,x.cue));
+}
+const todayUsed=h=>new Set(S.habits.filter(x=>x.id!==h.id&&x.pick&&(x.pinned||x.pickDate===today())).map(x=>x.pick.name));
+function freshPick(h){
+  const l=suggestions(h).filter(s=>s.src!=='Mine'),used=todayUsed(h),recent=new Set(h.recent||[]);
+  if(h.pick)recent.add(h.pick.name);
+  let pool=l.filter(s=>!used.has(s.name)&&!recent.has(s.name));
+  if(!pool.length)pool=l.filter(s=>!used.has(s.name));
+  if(!pool.length)pool=l;
+  const coach=pool.filter(s=>s.src==='Coach');
+  const pref=S.focus.length?pool.filter(s=>S.focus.includes(s.type)):[];
+  const src=coach.length&&Math.random()<.5?coach:(pref.length&&Math.random()<.8?pref:pool);
+  return src[Math.floor(Math.random()*src.length)]||null;
+}
+function setPick(h,p){h.pick=p;h.pickDate=today();if(p)h.recent=[...(h.recent||[]).filter(n=>n!==p.name),p.name].slice(-6)}
+function rollDay(){const t=today();for(const h of S.habits){const bad=h.pick&&h.pick.src!=='Mine'&&!allowed(h.pick.name,h.pick.cue);if(!bad&&h.pick&&(h.pinned||h.pickDate===t))continue;if(bad)h.pinned=false;setPick(h,freshPick(h));persistHabit(h)}}
+function nextPick(h){
+  const l=suggestions(h);if(!l.length)return null;
+  const used=todayUsed(h),i=l.findIndex(s=>h.pick&&s.name===h.pick.name);
+  for(let k=1;k<=l.length;k++){const c=l[(i+k)%l.length];if(!used.has(c.name)&&(!h.pick||c.name!==h.pick.name))return c}
+  return l[(i+1)%l.length];
+}
+function shuffleAll(){
+  S.habits.forEach(h=>{if(!h.pinned)h.pickDate=''});
+  S.habits.forEach(h=>{if(!h.pinned){setPick(h,freshPick(h));persistHabit(h)}});
+  render();toast('New moves for today');
+}
+function streak(h){const d=h.done||{};let n=0,c=new Date();if(!d[dkey(c)])c.setDate(c.getDate()-1);while(d[dkey(c)]){n++;c.setDate(c.getDate()-1)}return n}
+
+const chains={};
+function persistHabit(h){
+  if(S.mode!=='db'){lset(LK,S.habits);return}
+  chains[h.id]=(chains[h.id]||Promise.resolve()).then(()=>S.db.collection('data/users/'+S.uid).doc(h.id).set(JSON.parse(JSON.stringify(h)))).catch(()=>toast('Couldn’t save that change — check your connection'));
+}
+function saveHabit(h){const i=S.habits.findIndex(x=>x.id===h.id);if(i<0)S.habits.push(h);else S.habits[i]=h;persistHabit(h);render()}
+function delHabit(id){S.habits=S.habits.filter(x=>x.id!==id);if(S.mode==='db'){S.db.collection('data/users/'+S.uid).doc(id).delete().catch(()=>toast('Couldn’t delete'))}else lset(LK,S.habits);render()}
+function addSeeds(){SEEDS.forEach(s=>{const h={...s,id:uid(),done:{},ideas:[],created:Date.now()};setPick(h,freshPick(h));saveHabit(h)});toast('Added your four everyday habits')}
+function saveFocus(){
+  const cut=new Date();cut.setDate(cut.getDate()-60);const ck=dkey(cut);S.extras=S.extras.filter(x=>x.date>=ck).slice(-200);
+  const st={kind:'settings',focus:S.focus,limits:S.limits,skip:S.skip,extras:S.extras};
+  if(S.mode==='db')S.db.collection('data/users/'+S.uid).doc('settings').set(st).catch(()=>toast('Couldn’t save your settings'));
+  else{lset(FK,S.focus);try{localStorage.setItem('mwy.settings',JSON.stringify(st))}catch(e){}}
+}
+function skipMove(name){if(!S.skip.includes(name))S.skip=[...S.skip,name];saveFocus();toast('We won’t suggest “'+name+'” again. You can bring it back in My habits.')}
+async function saveTip(t){if(S.mode==='db'){try{await S.db.collection('tips').doc(t.id).set(t);if(!S.live)await loadTips()}catch(e){toast('You may not have permission to add tips here');return}}else{S.tips.push(t);lset(TK,S.tips)}render();toast('Tip added')}
+async function delTip(id){if(S.mode==='db'){try{await S.db.collection('tips').doc(id).delete();if(!S.live)await loadTips()}catch(e){toast('Couldn’t delete that tip')}}else{S.tips=S.tips.filter(t=>t.id!==id);lset(TK,S.tips)}render()}
+async function loadTips(){try{S.tips=docsOf(await S.db.collection('tips').get())}catch(e){}}
+
+const route=()=>{const r=location.hash.slice(1);return(HOSTED?['today','habits','library','tips']:['today','habits','library']).includes(r)?r:'today'};
+function render(){
+  const r=route();
+  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+r)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#view').innerHTML=({today:vToday,habits:vHabits,library:vLibrary,tips:vTips})[r]();
+}
+const metaLine=h=>[POS[h.pos],WHERE[h.where],PRIV[h.who||'home'],HANDS[h.hands]].filter(Boolean).map(esc).join(' · ');
+function emptyBox(){return`<div class="empty"><h2>Start with what you already do</h2><p>Add the everyday things you do — brushing teeth, making coffee — and each one gets a small movement to go with it.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn pri" data-act="seed">Add teeth, coffee, trash &amp; dinner</button><button class="btn ghost" data-act="new">Add my own habit</button></div></div>`}
+const CHECK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function habRow(h,t){
+  const on=!!(h.done&&h.done[t]),s=streak(h),p=h.pick,open=S.open===h.id,id=esc(h.id);
+  return`<article class="hab${on?' on':''}"><button class="chk" aria-pressed="${on}" aria-label="${on?'Undo':'Done'}: ${esc(h.name)}" data-act="done" data-id="${id}">${CHECK}</button>
+  <div class="hb" data-act="more" data-id="${id}"><div class="hn">${esc(h.name)}${s>1?` · <span class="streak">${s} days</span>`:''}${h.pinned?' · Kept':''}</div>
+  ${p?`<div class="mv"><b>${esc(p.name)}</b><span class="cue${open?' full':''}">${esc(p.cue)}</span></div>`:`<div class="mv"><span class="cue full meta">${unsafeText(h)?esc(unsafeText(h)):'Tap Edit to choose a move.'}</span></div>`}</div>
+  <button class="more" aria-expanded="${open}" aria-label="Options for ${esc(h.name)}" data-act="more" data-id="${id}">⋯</button>
+  ${open?`<div class="acts"><button class="btn ghost sm" data-act="next" data-id="${id}">Another idea</button><button class="btn ghost sm" aria-pressed="${!!h.pinned}" data-act="pin" data-id="${id}">${h.pinned?'Kept ✓':'Keep this one'}</button>${p&&p.src!=='Mine'?`<button class="btn ghost sm" data-act="cant" data-id="${id}">Can’t do this</button>`:''}<button class="btn ghost sm" data-act="edit" data-id="${id}">Edit</button></div>`:''}</article>`;
+}
+function vToday(){
+  const ex=S.extras.filter(x=>x.date===today());
+  if(!S.habits.length&&!ex.length)return emptyBox()+`<p class="note" style="text-align:center">Or just <a href="#library">find a move for right now</a>.</p>`;
+  rollDay();
+  const t=today(),done=S.habits.filter(h=>h.done&&h.done[t]).length,n=S.habits.length;
+  const date=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  let html=`<div class="todayhd"><div><div class="day">${esc(date)}</div><div class="meta" style="margin:0">${done} of ${n} moved${ex.length?` · ${ex.length} extra`:''}</div></div><button class="iconbtn" data-act="shuffle">Shuffle moves</button></div><div class="prog"><i style="width:${Math.round(done/n*100)}%"></i></div>`;
+  for(const w of Object.keys(WHEN)){const hs=S.habits.filter(h=>h.when===w);if(hs.length)html+=`<h2 class="when">${WHEN[w]}</h2><div class="habs">${hs.map(h=>habRow(h,t)).join('')}</div>`}
+  if(ex.length)html+=`<h2 class="when">Extra today</h2><div class="habs">${ex.map(x=>`<article class="hab on"><button class="chk" aria-pressed="true" aria-label="Remove: ${esc(x.name)}" data-act="unlog" data-v="${esc(x.id)}">${CHECK}</button><div class="hb"><div class="hn">${esc(x.name)} · one time</div><div class="mv"><span class="cue full">${(x.moves||[]).map(esc).join(', ')}</span></div></div><span></span></article>`).join('')}</div>`;
+  html+=`<a class="nowlink" href="#library">Doing something else right now? Find a move</a>`;
+  return html+`<p class="note" style="margin-top:16px">Tap a move to see how. Gentle moves only — skip anything that hurts.</p>`;
+}
+function vHabits(){
+  const list=S.habits.length?`<div class="habs">${S.habits.map(h=>`<div class="hrow"><div><b>${esc(h.name)}</b><div class="meta" style="margin:0">${esc(WHEN[h.when]||'')} · ${metaLine(h)}</div></div><button class="btn ghost sm" data-act="edit" data-id="${esc(h.id)}">Edit</button></div>`).join('')}</div>`:emptyBox();
+  const quick=QUICK.filter(q=>!S.habits.some(h=>h.name.toLowerCase()===q.name.toLowerCase()));
+  return`<div class="row sp"><h2 style="font-size:24px">My habits</h2><button class="btn pri sm" data-act="new">Add a habit</button></div>${list}
+  ${quick.length?`<h3 class="sec">Quick add</h3><div class="chips">${quick.map(q=>`<button class="chip" data-act="quick" data-v="${esc(q.name)}">+ ${esc(q.name)}</button>`).join('')}</div>`:''}
+  <h3 class="sec">I want to improve my…</h3><div class="chips">${Object.entries(TYPE).map(([k,v])=>`<button class="chip" aria-pressed="${S.focus.includes(k)}" data-act="focus" data-v="${k}">${S.focus.includes(k)?'✓ ':''}${v}</button>`).join('')}</div><p class="meta">Choose any combination, or none for a mix of all three.</p>
+  <h3 class="sec">Leave out moves that need…</h3><div class="chips">${LIMITS.map(l=>`<button class="chip" aria-pressed="${S.limits.includes(l.k)}" data-act="lim" data-v="${l.k}">${S.limits.includes(l.k)?'✕ ':''}${l.label}</button>`).join('')}</div>${S.skip.length?`<p class="sub" style="margin-top:14px">Single moves you’ve left out</p><div class="chips">${S.skip.map(n=>`<button class="chip" data-act="unskip" data-v="${esc(n)}">${esc(n)} · Bring back</button>`).join('')}</div>`:''}
+  <p class="note">${S.mode==='db'?'Saved to your account, so it follows you across devices.':'Saved in this browser.'}</p>`;
+}
+const DUR=[[/haircut|salon|barber/,30,'20–40 minutes'],[/pump gas|gas station|charge (my|the) car/,5,'about 5 minutes'],[/dentist|doctor|waiting room|appointment/,15,'10–20 minutes'],[/soccer|baseball|softball|basketball|practice|recital|stadium/,60,'about an hour'],[/risotto|stir|simmer/,20,'15–25 minutes'],[/pickup|pick up (my|the) (kid|son|daughter)/,10,'5–15 minutes'],[/elevator/,1,'about a minute'],[/microwave/,2,'1–2 minutes'],[/park the car/,2,'a minute or two'],[/teeth|floss/,2,'about 2 minutes'],[/stairs/,1,'about a minute'],[/hair/,3,'2–3 minutes'],[/episode|commercial|\bads?\b|ad break/,3,'2–3 minutes'],[/kettle|\btea\b/,4,'3–4 minutes'],[/coffee/,5,'4–5 minutes'],[/mail|trash|garbage|recycling/,3,'2–3 minutes'],[/wake/,5,'about 5 minutes'],[/dress/,5,'about 5 minutes'],[/plants|water the/,5,'about 5 minutes'],[/line|queue/,5,'5 minutes or so'],[/bus stop|wait for the (bus|train)/,8,'5–10 minutes'],[/wind down|fall asleep/,15,'10–20 minutes'],[/dish|laundry|fold|groceries/,15,'10–15 minutes'],[/phone|call/,15,'10–20 minutes'],[/dog|walk/,20,'15–30 minutes'],[/car trip|road trip/,60,'an hour or more'],[/bus|train|subway|metro|commute|ride|passenger|flight|plane/,25,'20–30 minutes'],[/cook|dinner|lunch|breakfast/,30,'20–40 minutes'],[/podcast|read|book/,30,'half an hour or so'],[/tv|movie|watch|\bshows?\b|game/,60,'an hour or more'],[/desk|computer|email|work|typing|meeting|zoom|video/,120,'hours, on and off'],[/bed|lying|lie down|nap/,60,'a long while']];
+function duration(text){const ac=actOf(text);if(ac)return{mins:ac.mins,label:ac.label};const t=(text||'').toLowerCase();const d=DUR.find(([r])=>r.test(t));return d?{mins:d[1],label:d[2]}:{mins:5,label:'a few minutes'}}
+const moveSecs=m=>{const each=/each|switch|swap/i.test(m.c)?2:1;const sec=m.c.match(/(\d+)(?:–\d+)?\s*seconds/i);return(sec?+sec[1]+5:40)*each};
+const fmtSecs=x=>x<75?'about 1 min':'about '+Math.round(x/60)+' min';
+function buildPlan(){
+  const w=(S.madWhile||'').trim();if(!w)return null;
+  const info=INTERP[w.toLowerCase()];
+  const g=info||guess(w),d=info?{mins:info.mins,label:info.label}:duration(w),pos=S.libPos==='all'?g.pos:S.libPos;
+  const h={pos,where:g.where,who:S.libWho,hands:g.hands,name:w,unsafe:info&&!info.safe?(info.reason||'Better to skip extra movement during this one.'):''};
+  const un=unsafeText(h);if(un)return{d,moves:[],unsafe:un};
+  const pool=LIB.filter(m=>posOk(m.p,pos)&&handsOk(m.h,g.hands)&&fitsWhere(m.w,h)&&(S.libWho!=='public'||m.d)&&allowed(m.n,m.c));
+  const n=d.mins<=2?1:d.mins<=5?2:3;
+  const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const fs=S.focus.length?S.focus:['strength','flex','balance'];const base=shuf(fs);const order=[0,1,2,3].map(i=>base[i%base.length]);
+  const picked=[];
+  for(let i=0;i<n;i++){const want=order[i%order.length];const c=shuf(pool.filter(m=>!picked.includes(m)&&m.t===want));const any=shuf(pool.filter(m=>!picked.includes(m)));const m=c[0]||any[0];if(m)picked.push(m)}
+  const every=d.mins>15?Math.max(5,Math.min(30,Math.round(d.mins/3/5)*5)):0;
+  return{d,moves:picked,every,pool:pool.length};
+}
+const PPH={all:'in any position',stand:'standing',sit:'sitting',desk:'at a desk',ride:'riding as a passenger',lie:'lying down',walk:'walking'};
+const WPH={home:'in private',public:'in public'};
+const TPH={all:'overall movement',strength:'strength',flex:'flexibility',balance:'balance'};
+function actSelect(id,cur,label){
+  const c=(cur||'').trim().toLowerCase(),groups=[...new Set(ACT.map(a=>a.g))];
+  const custom=c&&!actOf(c)?`<option value="${esc(c)}" selected>${esc(c)}</option>`:'';
+  return`<select class="mad actsel" id="${id}" aria-label="${label}"><option value=""${c?'':' selected'}>pick an activity</option>${custom}${groups.map(g=>`<optgroup label="${g}">${ACT.filter(a=>a.g===g).map(a=>`<option value="${esc(a.n)}"${a.n===c?' selected':''}>${esc(a.n)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+}
+function vLibrary(){
+  const f=S.libPos,ty=S.libType,wh=S.libWho;
+  const sel=(key,map,cur,label)=>`<select class="mad" data-f="${key}" aria-label="${label}">${Object.entries(map).map(([k,v])=>`<option value="${k}"${cur===k?' selected':''}>${v}</option>`).join('')}</select>`;
+  const key=[wh,f,S.focus.join(','),S.skip.length,S.limits.join(','),(S.madWhile||'').trim().toLowerCase()].join('|');
+  if(S.planKey!==key||S.reshuffle||S.replan){S.replan=false;S.plan=buildPlan();S.planKey=key;S.reshuffle=false}
+  const P=S.plan,w=(S.madWhile||'').trim();
+  let body='';
+  if(!P)body=`<div class="empty"><p>Fill in what you’re doing and we’ll suggest a few moves that fit the time it usually takes.</p></div>`;
+  else if(P.unsafe)body=`<div class="empty"><p>${esc(P.unsafe)}</p></div>`;
+  else if(!P.moves.length)body=`<div class="empty"><p>Nothing fits that combination yet. Try changing one of the choices.</p></div>`;
+  else body=`${S.reading?'<p class="meta" style="margin:0 0 4px">Reading that…</p>':''}<p class="plannote">${esc(w.charAt(0).toUpperCase()+w.slice(1))} can take ${esc(P.d.label)}, so here’s ${P.moves.length===1?'a move':P.moves.length+' moves'}${P.every?`. Spread them out, one every ${P.every} minutes or so.`:/wait|line|kettle|microwave|elevator|stop|queue/i.test(w)?' to do while you wait.':' to fit in while you’re at it.'} Each takes about a minute.</p>
+  <ol class="plan">${P.moves.map(m=>`<li><div class="row sp" style="flex-wrap:nowrap"><h3>${esc(m.n)}</h3><button class="linkbtn" data-act="plancant" data-v="${esc(m.n)}">Can’t do</button></div><p>${esc(m.c)}</p></li>`).join('')}</ol>
+  <div class="row" style="margin-top:10px;gap:6px"><button class="btn pri sm" data-act="planlog">I did these</button><button class="btn ghost sm" data-act="madsave">Make it a habit</button><button class="btn ghost sm" data-act="reshuffle">Shuffle</button></div>`;
+  return`<section class="card madcard">
+    <p class="madlib">I’m ${sel('libWho',WPH,wh,'In private or in public?')}, ${sel('libPos',PPH,f,'Your position')}, while I ${actSelect('madWhile',S.madWhile,'What are you doing?')}, and I want to improve my <span class="tps" role="group" aria-label="What do you want to improve?">${Object.entries(TYPE).map(([k,v])=>`<label class="tp"><input type="checkbox" data-focus="${k}" ${S.focus.includes(k)?'checked':''}>${v.toLowerCase()}</label>`).join('')}</span>.</p>
+    ${S.focus.length?'':'<p class="meta" style="margin:6px 0 0">Nothing ticked means a mix of all three.</p>'}
+  </section>
+  <div class="planwrap">${body}</div>`;
+}
+function vTips(){
+  const form=S.canTip?`<form class="card" id="tipForm" style="margin-top:18px"><h3>Add a tip</h3>
+    <label class="f" for="tName">Movement name</label><input type="text" id="tName" required maxlength="60" placeholder="Hip circles">
+    <label class="f" for="tCue">How to do it</label><textarea id="tCue" required maxlength="240" placeholder="Hands on hips, draw five slow circles each way."></textarea>
+    <label class="f">Works when they’re… <span class="meta">(none = any position)</span></label><div class="chips" id="tPos">${Object.entries(POS).map(([k,v])=>`<button type="button" class="chip" aria-pressed="false" data-v="${k}">${v}</button>`).join('')}</div>
+    <div class="row" style="margin-top:4px"><div style="flex:1 1 200px"><label class="f" for="tType">Kind of move</label><select id="tType">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+    <div style="flex:1 1 200px"><label class="f" for="tHands">Hands needed</label><select id="tHands">${Object.entries(NEED).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+    <div style="flex:1 1 200px"><label class="f" for="tWhere">Where</label><select id="tWhere"><option value="any">Anywhere</option><option value="inside">Inside only</option><option value="outside">Outside only</option></select></div></div>
+    <label class="row" style="margin-top:16px;min-height:44px"><input type="checkbox" id="tDisc" style="width:22px;height:22px;accent-color:var(--teal)"> Low-key enough to do in public</label>
+    <div class="row" style="margin-top:18px"><button class="btn pri" type="submit">Add tip</button></div></form>`:'';
+  return`<h2 style="font-size:28px">Coach tips</h2><p class="meta">Moves suggested by your coach.</p>${form}
+  <div class="cards" style="margin-top:18px">${S.tips.length?S.tips.map(t=>`<article class="card"><div class="row sp"><h3>${esc(t.name)}</h3>${S.canTip?`<button class="btn ghost" data-act="deltip" data-id="${esc(t.id)}">Remove</button>`:''}</div><p style="margin:8px 0">${esc(t.cue)}</p><div class="meta">${t.type&&TYPE[t.type]?esc(TYPE[t.type])+' · ':''}${t.pos&&t.pos.length?t.pos.map(p=>esc(POS[p]||p)).join(', '):'Any position'} · ${esc(NEED[t.hands]||NEED.any)}${t.where&&t.where!=='any'?' · '+esc(WHERE[t.where]||''):''}${t.discreet?' · Fine in public':''}</div></article>`).join(''):`<div class="empty"><p>No coach tips yet.</p></div>`}</div>`;
+}
+
+// ---- editor sheet
+let draft=null,delArm=false;
+function openEditor(h){draft=h?JSON.parse(JSON.stringify(h)):{id:uid(),name:'',when:'morning',pos:'stand',where:'inside',who:'home',hands:'free',notes:'',done:{},ideas:[],pick:null,created:Date.now(),isNew:true};delArm=false;drawEditor();$('#sheet').classList.add('on');setTimeout(()=>{const n=$('#eName');if(n&&!n.value)n.focus()},50)}
+function closeEditor(){$('#sheet').classList.remove('on');draft=null}
+const chipRow=(key,map)=>`<div class="chips" data-key="${key}">${Object.entries(map).map(([k,v])=>`<button type="button" class="chip" aria-pressed="${draft[key]===k}" data-v="${k}">${v}</button>`).join('')}</div>`;
+function suggHtml(){
+  const list=suggestions(draft);
+  if(draft.pick&&!list.some(s=>s.name===draft.pick.name))list.unshift(draft.pick);
+  return list.length?list.map((s,i)=>`<button type="button" class="opt" aria-pressed="${!!draft.pick&&draft.pick.name===s.name}" data-i="${i}"><span class="dot"></span><span><b>${esc(s.name)}</b><span class="tag">${s.src==='Library'?'Library':esc(s.src)}</span><br><span class="meta">${esc(s.cue)}</span></span></button>`).join(''):`<p class="meta">Nothing in the library fits this combination yet — ask Claude or write your own below.</p>`;
+}
+const WHENPH={morning:'in the morning',midday:'around midday',evening:'in the evening'};
+const EPOS={stand:'standing',sit:'sitting',desk:'at a desk',ride:'riding as a passenger',lie:'lying down',walk:'walking'};
+const EWHO={home:'in private',public:'in public'},EWHERE={inside:'inside',outside:'outside'},EHANDS={free:'my hands free',one:'one hand busy',both:'both hands busy'};
+function drawEditor(){
+  const es=(k,map,label)=>`<select class="mad" data-k="${k}" aria-label="${label}">${Object.entries(map).map(([v,t])=>`<option value="${v}"${draft[k]===v?' selected':''}>${t}</option>`).join('')}</select>`;
+  const nm=draft.name?draft.name.charAt(0).toLowerCase()+draft.name.slice(1):'';
+  const p=draft.pick;
+  $('#panel').innerHTML=`<div class="row sp"><h2 id="edTitle">${draft.isNew?'New habit':'Edit habit'}</h2><button class="btn ghost sm" data-ed="close">Close</button></div>
+  <p class="edlib">I ${actSelect('eName',nm,'What do you do?')} ${es('when',WHENPH,'When')}, ${es('pos',EPOS,'Position')}, ${es('who',EWHO,'Private or public')} and ${es('where',EWHERE,'Inside or outside')}, with ${es('hands',EHANDS,'Hands')}.</p>
+  <p class="meta" id="driveNote" ${isDriving(draft)?'':'hidden'}>No moves while driving. If you’re a passenger, choose “riding as a passenger”.</p>
+  <div class="edmv"><span class="meta">Today’s move · a new one each day</span>${p?`<div class="move" style="margin:6px 0 0"><b>${esc(p.name)}</b>${esc(p.cue)}</div>`:`<div class="move" style="margin:6px 0 0">${unsafeText(draft)?esc(unsafeText(draft)):'Nothing fits yet. Try changing a choice above.'}</div>`}
+  <div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-ed="another">Another idea</button>${p&&p.src!=='Mine'?`<button type="button" class="btn ghost sm" data-ed="cant">Can’t do this</button>`:''}</div></div>
+  <details class="more-opts" style="margin-top:8px"><summary>More options</summary>
+    <label class="row" style="min-height:44px"><input type="checkbox" id="ePin" ${draft.pinned?'checked':''} style="width:22px;height:22px;accent-color:var(--teal)"> Keep this same move every day</label>
+    ${HOSTED?'<button type="button" class="btn sm" data-ed="ask" id="askBtn" style="margin:6px 0">Ask Claude for new ideas to mix in</button>':''}
+    <label class="f" for="eNotes">Notes</label><textarea id="eNotes" maxlength="300">${esc(draft.notes||'')}</textarea>
+    <label class="f" for="oName">Write my own move</label><input type="text" id="oName" maxlength="60" placeholder="Move name"><textarea id="oCue" maxlength="240" placeholder="How to do it" style="margin-top:8px"></textarea><button type="button" class="btn sm" data-ed="own" style="margin-top:8px">Use this move</button>
+  </details>
+  <div class="row sp" style="margin-top:16px"><button class="btn pri" data-ed="save">Save habit</button>${draft.isNew?'':`<button class="btn ghost sm" data-ed="del">${delArm?'Tap again to delete':'Delete habit'}</button>`}</div>`;
+}
+function readFields(){draft.name=$('#eName').value.trim();draft.notes=$('#eNotes').value.trim();const pn=$('#ePin');if(pn)draft.pinned=pn.checked}
+async function askClaude(btn){
+  readFields();
+  if(!draft.name){toast('Name the habit first');return}
+  const sample=await use('sample');
+  if(!sample){toast('Claude ideas aren’t available in this view');return}
+  btn.disabled=true;btn.textContent='Thinking…';
+  const have=suggestions(draft).map(s=>s.name).join('; ');
+  const prompt=`You are a gentle movement coach working with a massage therapist. Suggest 4 simple, safe movements a person can do WHILE doing this everyday activity, without stopping it.
+Activity: ${draft.name}
+Body position: ${POS[draft.pos]}. Setting: ${WHERE[draft.where]}. Hands: ${HANDS[draft.hands]}.${draft.who==='public'?' They are out in public, so every move must be subtle enough that people nearby won’t notice.':' They are somewhere private.'}${draft.notes?' Notes: '+draft.notes:''}
+${S.focus.length?'They most need: '+S.focus.map(k=>TYPE[k]).join(' and ')+'. Lean toward that.':'Give a mix of strength, flexibility and balance.'} Household items like a water jug or a light chair are fine as weights when hands are free.
+Avoid repeating these: ${have||'none'}.
+Reply with ONLY a JSON array of 4 objects: {"name": "2-5 word move name", "cue": "one plain sentence, under 22 words, saying how to do it and how many", "type": "strength" | "flexibility" | "balance"}.`;
+  try{
+    let v;
+    if(typeof sample.json==='function')v=await sample.json(prompt,{modelTier:'quick'});
+    else{const r=await sample(prompt,{modelTier:'quick'});const t=r.text||'';v=JSON.parse(t.slice(t.indexOf('['),t.lastIndexOf(']')+1))}
+    if(!Array.isArray(v))v=(v&&(v.ideas||v.movements))||[];
+    const ideas=v.filter(x=>x&&x.name).slice(0,4).map(x=>({name:String(x.name).slice(0,60),cue:String(x.cue||'').slice(0,240),type:({strength:'strength',flexibility:'flex',flex:'flex',balance:'balance'})[String(x.type||'').toLowerCase()]||''}));
+    if(!ideas.length)throw{};
+    draft.ideas=[...(draft.ideas||[]),...ideas].slice(-12);
+    readFields();draft.pick={...ideas[0],src:'Claude'};drawEditor();toast('Added '+ideas.length+' ideas from Claude to the mix');
+  }catch(e){toast(e&&e.code==='rate_limited'?'Claude is busy — try again in a minute':e&&e.code==='not_granted'?'Claude ideas weren’t allowed':'Couldn’t get ideas just now')}
+  btn.disabled=false;btn.textContent='Ask Claude for more ideas';
+}
+$('#panel').addEventListener('click',e=>{
+  const chip=e.target.closest('.chips[data-key] .chip');
+  if(chip){readFields();draft._touched=true;draft[chip.parentElement.dataset.key]=chip.dataset.v;const list=suggestions(draft);if(!draft.pick||(draft.pick.src!=='Mine'&&!list.some(s=>s.name===draft.pick.name)))draft.pick=freshPick(draft);drawEditor();return}
+  const opt=e.target.closest('.opt');
+  if(opt){const list=suggestions(draft);if(draft.pick&&!list.some(s=>s.name===draft.pick.name))list.unshift(draft.pick);draft.pick=list[+opt.dataset.i];document.querySelectorAll('#sugg .opt').forEach(o=>o.setAttribute('aria-pressed',o===opt));return}
+  const b=e.target.closest('[data-ed]');if(!b)return;const a=b.dataset.ed;
+  if(a==='close')closeEditor();
+  else if(a==='ask')askClaude(b);
+  else if(a==='another'){readFields();const n=freshPick(draft);if(n){draft.pick=n;drawEditor()}else toast('No other moves fit')}
+  else if(a==='cant'&&draft.pick){readFields();skipMove(draft.pick.name);draft.pick=freshPick(draft);drawEditor()}
+  else if(a==='own'){const n=$('#oName').value.trim(),c=$('#oCue').value.trim();if(!n){toast('Give your move a name');return}readFields();draft.pick={name:n,cue:c,src:'Mine'};draft.pinned=true;drawEditor();toast('Your move is selected')}
+  else if(a==='save'){readFields();if(!draft.name){toast('Pick an activity first');return}draft.name=draft.name.charAt(0).toUpperCase()+draft.name.slice(1);const h={...draft};delete h.isNew;delete h._touched;setPick(h,h.pick||freshPick(h));saveHabit(h);closeEditor();toast('Saved')}
+  else if(a==='del'){if(!delArm){delArm=true;b.textContent='Tap again to delete';return}delHabit(draft.id);closeEditor();toast('Habit deleted')}
+});
+let edT;
+$('#panel').addEventListener('input',e=>{if(e.target.id==='eName'&&e.target.tagName!=='SELECT'&&draft&&draft.isNew&&!draft._touched){clearTimeout(edT);edT=setTimeout(()=>{if(!draft)return;readFields();const t=draft.name;if(!t)return;Object.assign(draft,INTERP[t.toLowerCase()]?(({pos,where,who,hands})=>({pos,where,who,hands}))(INTERP[t.toLowerCase()]):guess(t));draft.pick=unsafeText(draft)?null:freshPick(draft);drawEditor();
+  interpret(t).then(info=>{if(!info||!draft||draft._touched||(draft.name||'').toLowerCase()!==t.toLowerCase())return;Object.assign(draft,{pos:info.pos,where:info.where,who:info.who,hands:info.hands,unsafe:info.safe?'':(info.reason||'Better to skip extra movement during this one.')});draft.pick=unsafeText(draft)?null:freshPick(draft);const i0=$('#eName'),had=document.activeElement===i0;drawEditor();if(had){const i=$('#eName');i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(x){}}});const gi=$('#eGuess');if(gi)gi.hidden=false;const i=$('#eName');if(i&&i.focus){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(x){}}},450)}});
+$('#panel').addEventListener('input',e=>{if(e.target.id==='eName'){const n=$('#driveNote');if(n)n.hidden=!isDriving({name:e.target.value,pos:draft.pos})}});
+$('#panel').addEventListener('change',e=>{if(e.target.id==='eName'){readFields();const ac=actOf(draft.name);if(ac){const{when,pos,where,who,hands}=ac;Object.assign(draft,{when,pos,where,who,hands,unsafe:''})}draft.pick=unsafeText(draft)?null:freshPick(draft);drawEditor();return}const k=e.target.dataset&&e.target.dataset.k;if(!k)return;readFields();draft._touched=true;draft[k]=e.target.value;if(!draft.pick||(draft.pick.src!=='Mine'&&!suggestions(draft).some(x=>x.name===draft.pick.name)))draft.pick=freshPick(draft);drawEditor()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeEditor()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&draft)closeEditor()});
+
+$('#view').addEventListener('click',e=>{
+  const pc=e.target.closest('#tPos .chip');if(pc){pc.setAttribute('aria-pressed',pc.getAttribute('aria-pressed')!=='true');return}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,h=S.habits.find(x=>x.id===b.dataset.id);
+  if(a==='seed')addSeeds();
+  else if(a==='new')openEditor(null);
+  else if(a==='edit'&&h)openEditor(h);
+  else if(a==='done'&&h){const t=today();h.done=h.done||{};if(h.done[t])delete h.done[t];else h.done[t]=true;saveHabit(h)}
+  else if(a==='next'&&h){const n=nextPick(h);if(!n){toast('No other ideas fit — try Edit');return}setPick(h,n);saveHabit(h)}
+  else if(a==='pin'&&h){h.pinned=!h.pinned;if(h.pick)h.pickDate=today();saveHabit(h);toast(h.pinned?'This move stays every day':'A new move each day')}
+  else if(a==='shuffle')shuffleAll();
+  else if(a==='lib'){S.libPos=b.dataset.v;render()}
+  else if(a==='quick'){const q=QUICK.find(x=>x.name===b.dataset.v);if(q){const nh={...q,id:uid(),notes:'',done:{},ideas:[],created:Date.now()};setPick(nh,freshPick(nh));saveHabit(nh);toast('Added '+q.name)}}
+  else if(a==='libt'){S.libType=b.dataset.v;render()}
+  else if(a==='more'){S.open=S.open===b.dataset.id?null:b.dataset.id;render()}
+  else if(a==='cant'&&h&&h.pick){skipMove(h.pick.name);h.pinned=false;setPick(h,freshPick(h));saveHabit(h)}
+  else if(a==='plancant'){skipMove(b.dataset.v);S.reshuffle=true;render()}
+  else if(a==='lim'){const k=b.dataset.v;S.limits=S.limits.includes(k)?S.limits.filter(x=>x!==k):[...S.limits,k];saveFocus();rollDay();render()}
+  else if(a==='unskip'){S.skip=S.skip.filter(x=>x!==b.dataset.v);saveFocus();render();toast('“'+b.dataset.v+'” is back in the mix')}
+  else if(a==='planlog'&&S.plan&&S.plan.moves){const w=(S.madWhile||'').trim();S.extras=[...S.extras,{id:uid(),date:today(),name:w.charAt(0).toUpperCase()+w.slice(1),moves:S.plan.moves.map(m=>m.n)}];saveFocus();S.madWhile='';S.posManual=false;S.libPos='all';toast('Nice. Added to today');location.hash='#today'}
+  else if(a==='unlog'){S.extras=S.extras.filter(x=>x.id!==b.dataset.v);saveFocus();render()}
+  else if(a==='reshuffle'){S.reshuffle=true;render()}
+  else if(a==='madsave'){const w=(S.madWhile||'').trim();if(!w){toast('Pick what you’re doing first');const i=$('#madWhile');i&&i.focus&&i.focus();return}
+    openEditor(null);const nm=w.charAt(0).toUpperCase()+w.slice(1);const g=guess(w),ac=actOf(w);Object.assign(draft,{when:ac?ac.when:draft.when,name:nm,pos:S.libPos==='all'?g.pos:S.libPos,where:g.where,who:S.libWho,hands:g.hands,_touched:true});const pm=S.plan&&S.plan.moves&&S.plan.moves[0];draft.pick=pm?{name:pm.n,cue:pm.c,src:'Library',type:pm.t}:freshPick(draft);drawEditor()}
+  else if(a==='focus'){const v=b.dataset.v;S.focus=S.focus.includes(v)?S.focus.filter(x=>x!==v):[...S.focus,v];saveFocus();shuffleAll()}
+  else if(a==='deltip')delTip(b.dataset.id);
+});
+$('#view').addEventListener('change',e=>{const fo=e.target.dataset&&e.target.dataset.focus;if(fo){S.focus=e.target.checked?[...new Set([...S.focus,fo])]:S.focus.filter(x=>x!==fo);saveFocus();render();return}const k=e.target.dataset&&e.target.dataset.f;if(k){S[k]=e.target.value;if(k==='libPos')S.posManual=true;if(k==='libWho')S.whoManual=true;render()}});
+let madT;
+$('#view').addEventListener('input',e=>{if(e.target.id!=='madWhile')return;S.madWhile=e.target.value;S.posManual=false;S.whoManual=false;clearTimeout(madT);madT=setTimeout(()=>{
+  const t=S.madWhile.trim();if(!t){S.posManual=false;S.whoManual=false}
+  if(t){const g=INTERP[t.toLowerCase()]||guess(t);if(!S.posManual)S.libPos=g.pos;if(!S.whoManual)S.libWho=g.who}else if(!S.posManual)S.libPos='all';
+  const keep=()=>{const i=$('#madWhile');if(i&&i.focus&&document.activeElement!==i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(x){}}};
+  const fresh=t&&!actOf(t)&&!INTERP[t.toLowerCase()]&&!S.noSample;S.reading=!!fresh;render();
+  if(fresh)interpret(t).then(info=>{S.reading=false;if(S.madWhile.trim()!==t){return}if(info){if(!S.posManual)S.libPos=info.pos;if(!S.whoManual)S.libWho=info.who;S.replan=true}if(route()==='library'){const had=document.activeElement&&document.activeElement.id==='madWhile';render();if(had)keep()}});
+},e.target.tagName==='SELECT'?0:450)});
+$('#view').addEventListener('submit',e=>{
+  if(e.target.id!=='tipForm')return;e.preventDefault();
+  const name=$('#tName').value.trim(),cue=$('#tCue').value.trim();if(!name||!cue)return;
+  saveTip({id:uid(),name,cue,pos:[...document.querySelectorAll('#tPos .chip[aria-pressed=true]')].map(c=>c.dataset.v),hands:$('#tHands').value,where:$('#tWhere').value,type:$('#tType').value,discreet:$('#tDisc').checked,created:Date.now()});
+});
+window.addEventListener('hashchange',()=>{if(draft)closeEditor();render()});
+
+if(!HOSTED){const tl=document.querySelector('#nav a[href="#tips"]');if(tl)tl.remove()}
+S.habits=lget(LK);S.tips=lget(TK);try{const f=JSON.parse(localStorage.getItem(FK)||'[]');if(Array.isArray(f))S.focus=f.filter(k=>TYPE[k])}catch(e){}try{const st=JSON.parse(localStorage.getItem('mwy.settings')||'null');if(st){S.limits=st.limits||[];S.skip=st.skip||[];S.extras=st.extras||[]}}catch(e){}
+rollDay();render();
+(async()=>{
+  const [db,user]=await Promise.all([use('db'),use('user')]);
+  if(!db||!user)return;
+  let id=null;try{id=await user.id()}catch(e){}
+  if(!id)return;
+  const timer=setTimeout(()=>toast('Still loading your habits…'),10000);
+  try{
+    const all=docsOf(await db.collection('data/users/'+id).get());
+    const st=all.find(d=>d.kind==='settings');let hs=all.filter(d=>d.kind!=='settings'&&d.name);
+    S.db=db;S.uid=id;S.mode='db';
+    if(st){if(Array.isArray(st.focus))S.focus=st.focus.filter(k=>TYPE[k]);S.limits=Array.isArray(st.limits)?st.limits:[];S.skip=Array.isArray(st.skip)?st.skip:[];S.extras=Array.isArray(st.extras)?st.extras:[]}else if(S.focus.length||S.limits.length||S.skip.length||S.extras.length)saveFocus();
+    if(!hs.length&&S.habits.length){for(const h of S.habits)await db.collection('data/users/'+id).doc(h.id).set(h);hs=[...S.habits]}
+    S.habits=hs.sort((a,b)=>(a.created||0)-(b.created||0));
+    await loadTips();rollDay();
+    try{const c=db.collection('tips');if(typeof c.onSnapshot==='function'){c.onSnapshot(s=>{S.tips=docsOf(s);render()},()=>{});S.live=true}}catch(e){}
+    try{const ok=await user.can('data.write');S.canTip=ok!==false}catch(e){}
+  }catch(e){toast('Couldn’t reach your saved habits — using this browser for now')}
+  clearTimeout(timer);render();
+})();
+}
+</script>
+</body>
+</html>
