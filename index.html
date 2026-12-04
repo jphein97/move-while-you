@@ -144,6 +144,15 @@ main{padding:16px max(5vw,16px) 40px}
 .panel h2{font-size:24px}
 .nowlink{display:flex;align-items:center;min-height:48px;margin-top:10px;color:var(--tealInk);font-weight:500;text-decoration:none}.nowlink::after{content:'→';margin-left:8px}
 .safe{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--wash);border-left:3px solid var(--sun);border-radius:4px 14px 14px 4px;padding:10px 14px;margin-bottom:14px;font-size:14px}.safe p{margin:0;flex:1 1 240px}
+.donetag{color:var(--tealInk);font-weight:500}
+.hab.on .mv b{text-decoration:line-through;text-decoration-thickness:1px}
+.fullcue{grid-column:2/4;margin:6px 0 0;font-size:14px}
+.plan li .chk{position:absolute;left:0;top:8px;width:36px;height:36px}
+.plan li .chk svg{width:16px;height:16px}
+.plan li{padding-left:50px!important}
+.plan li::before{content:none!important}
+.plan li.on h3{text-decoration:line-through;opacity:.6}
+.plan h3{cursor:pointer}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .hrow b{font-weight:500}
 .sec{font-size:20px;margin:22px 0 8px}
@@ -333,7 +342,7 @@ const LIMITS=[
  {k:'floor',label:'Exercises lying on the floor',re:/glute bridges|dead bug|clamshells|straight leg raises|snow angels|pelvic tilts$/i}];
 const allowed=(name,cue)=>!S.skip.includes(name)&&!S.limits.some(k=>{const L=LIMITS.find(l=>l.k===k);return L&&L.re.test(name+' '+(cue||''))});
 const HOSTED=!!(window.claude&&window.claude.use);
-const S={mode:'local',db:null,uid:null,habits:[],tips:[],canTip:true,libPos:'all',libType:'all',libWho:'home',focus:[],limits:[],skip:[],extras:[]};
+const S={mode:'local',db:null,uid:null,habits:[],tips:[],canTip:true,libPos:'all',libType:'all',libWho:'home',planDone:[],focus:[],limits:[],skip:[],extras:[]};
 const LK='mwy.habits',TK='mwy.tips',FK='mwy.focus';
 const lget=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}};
 const lset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -446,10 +455,10 @@ const CHECK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-
 function habRow(h,t){
   const on=!!(h.done&&h.done[t]),s=streak(h),p=h.pick,open=S.open===h.id,id=esc(h.id);
   return`<article class="hab${on?' on':''}"><button class="chk" aria-pressed="${on}" aria-label="${on?'Undo':'Done'}: ${esc(h.name)}" data-act="done" data-id="${id}">${CHECK}</button>
-  <div class="hb" data-act="more" data-id="${id}"><div class="hn">${esc(h.name)}${s>1?` · <span class="streak">${s} days</span>`:''}${h.pinned?' · Kept':''}</div>
-  ${p?`<div class="mv"><b>${esc(p.name)}</b><span class="cue${open?' full':''}">${esc(p.cue)}</span></div>`:`<div class="mv"><span class="cue full meta">${unsafeText(h)?esc(unsafeText(h)):'Tap Edit to choose a move.'}</span></div>`}</div>
+  <div class="hb" data-act="${p?'done':'more'}" data-id="${id}" role="button" aria-label="${on?'Undo':'Done'}: ${esc(h.name)}"><div class="hn">${on?'<span class="donetag">Done</span> · ':''}${esc(h.name)}${s>1?` · <span class="streak">${s} days</span>`:''}${h.pinned?' · Kept':''}</div>
+  ${p?`<div class="mv"><b>${esc(p.name)}</b>${open?'':`<span class="cue">${esc(p.cue)}</span>`}</div>`:`<div class="mv"><span class="cue full meta">${unsafeText(h)?esc(unsafeText(h)):'Tap Edit to choose a move.'}</span></div>`}</div>
   <button class="more" aria-expanded="${open}" aria-label="Options for ${esc(h.name)}" data-act="more" data-id="${id}">⋯</button>
-  ${open?`<div class="acts"><button class="btn ghost sm" data-act="next" data-id="${id}">Another idea</button><button class="btn ghost sm" aria-pressed="${!!h.pinned}" data-act="pin" data-id="${id}">${h.pinned?'Kept ✓':'Keep this one'}</button>${p&&p.src!=='Mine'?`<button class="btn ghost sm" data-act="cant" data-id="${id}">Can’t do this</button>`:''}<button class="btn ghost sm" data-act="edit" data-id="${id}">Edit</button></div>`:''}</article>`;
+  ${open&&p?`<p class="fullcue">${esc(p.cue)}</p>`:''}${open?`<div class="acts"><button class="btn ghost sm" data-act="next" data-id="${id}">Another idea</button><button class="btn ghost sm" aria-pressed="${!!h.pinned}" data-act="pin" data-id="${id}">${h.pinned?'Kept ✓':'Keep this one'}</button>${p&&p.src!=='Mine'?`<button class="btn ghost sm" data-act="cant" data-id="${id}">Can’t do this</button>`:''}<button class="btn ghost sm" data-act="edit" data-id="${id}">Edit</button></div>`:''}</article>`;
 }
 function vToday(){
   const ex=S.extras.filter(x=>x.date===today());
@@ -461,7 +470,7 @@ function vToday(){
   for(const w of Object.keys(WHEN)){const hs=S.habits.filter(h=>h.when===w);if(hs.length)html+=`<h2 class="when">${WHEN[w]}</h2><div class="habs">${hs.map(h=>habRow(h,t)).join('')}</div>`}
   if(ex.length)html+=`<h2 class="when">Extra today</h2><div class="habs">${ex.map(x=>`<article class="hab on"><button class="chk" aria-pressed="true" aria-label="Remove: ${esc(x.name)}" data-act="unlog" data-v="${esc(x.id)}">${CHECK}</button><div class="hb"><div class="hn">${esc(x.name)} · one time</div><div class="mv"><span class="cue full">${(x.moves||[]).map(esc).join(', ')}</span></div></div><span></span></article>`).join('')}</div>`;
   html+=`<a class="nowlink" href="#library">Doing something else right now? Find a move</a>`;
-  return html+`<p class="note" style="margin-top:16px">Tap a move to see how. Gentle moves only: skip anything that hurts.</p>`;
+  return html+`<p class="note" style="margin-top:16px">Tap a habit to check it off. Tap ⋯ to see how and for more options.</p>`;
 }
 function vHabits(){
   const list=S.habits.length?`<div class="habs">${S.habits.map(h=>`<div class="hrow"><div><b>${esc(h.name)}</b><div class="meta" style="margin:0">${esc(WHEN[h.when]||'')} · ${metaLine(h)}</div></div><button class="btn ghost sm" data-act="edit" data-id="${esc(h.id)}">Edit</button></div>`).join('')}</div>`:emptyBox();
@@ -504,15 +513,15 @@ function vLibrary(){
   const f=S.libPos,ty=S.libType,wh=S.libWho;
   const sel=(key,map,cur,label)=>`<select class="mad" data-f="${key}" aria-label="${label}">${Object.entries(map).map(([k,v])=>`<option value="${k}"${cur===k?' selected':''}>${v}</option>`).join('')}</select>`;
   const key=[wh,f,S.focus.join(','),S.skip.length,S.limits.join(','),(S.madWhile||'').trim().toLowerCase()].join('|');
-  if(S.planKey!==key||S.reshuffle||S.replan){S.replan=false;S.plan=buildPlan();S.planKey=key;S.reshuffle=false}
+  if(S.planKey!==key||S.reshuffle||S.replan){S.replan=false;S.planDone=[];S.plan=buildPlan();S.planKey=key;S.reshuffle=false}
   const P=S.plan,w=(S.madWhile||'').trim();
   let body='';
   if(!P)body=`<div class="empty"><p>Fill in what you’re doing and we’ll suggest a few moves that fit the time it usually takes.</p></div>`;
   else if(P.unsafe)body=`<div class="empty"><p>${esc(P.unsafe)}</p></div>`;
   else if(!P.moves.length)body=`<div class="empty"><p>Nothing fits that combination yet. Try changing one of the choices.</p></div>`;
   else body=`${S.reading?'<p class="meta" style="margin:0 0 4px">Reading that…</p>':''}<p class="plannote">${esc(w.charAt(0).toUpperCase()+w.slice(1))} can take ${esc(P.d.label)}, so here’s ${P.moves.length===1?'a move':P.moves.length+' moves'}${P.every?`. Spread them out, one every ${P.every} minutes or so.`:/wait|line|kettle|microwave|elevator|stop|queue/i.test(w)?' to do while you wait.':' to fit in while you’re at it.'} Each takes about a minute.</p>
-  <ol class="plan">${P.moves.map(m=>`<li><div class="row sp" style="flex-wrap:nowrap"><h3>${esc(m.n)}</h3><button class="linkbtn" data-act="plancant" data-v="${esc(m.n)}">Can’t do</button></div><p>${esc(m.c)}</p></li>`).join('')}</ol>
-  <div class="row" style="margin-top:10px;gap:6px"><button class="btn pri sm" data-act="planlog">I did these</button><button class="btn ghost sm" data-act="madsave">Make it a habit</button><button class="btn ghost sm" data-act="reshuffle">Shuffle</button></div>`;
+  <ol class="plan">${P.moves.map(m=>{const dn=S.planDone.includes(m.n);return`<li class="${dn?'on':''}"><button class="chk" aria-pressed="${dn}" aria-label="${dn?'Undo':'Done'}: ${esc(m.n)}" data-act="plandone" data-v="${esc(m.n)}">${CHECK}</button><div class="row sp" style="flex-wrap:nowrap"><h3 data-act="plandone" data-v="${esc(m.n)}">${esc(m.n)}</h3><button class="linkbtn" data-act="plancant" data-v="${esc(m.n)}">Can’t do</button></div><p>${esc(m.c)}</p></li>`}).join('')}</ol>
+  <div class="row" style="margin-top:10px;gap:6px"><button class="btn pri sm" data-act="planlog">${S.planDone.length?'Log '+S.planDone.length+(S.planDone.length===1?' move':' moves'):'I did all of these'}</button><button class="btn ghost sm" data-act="madsave">Make it a habit</button><button class="btn ghost sm" data-act="reshuffle">Shuffle</button></div>`;
   return`<section class="card madcard">
     <p class="madlib">I’m ${sel('libWho',WPH,wh,'In private or in public?')}, ${sel('libPos',PPH,f,'Your position')}, while I ${actSelect('madWhile',S.madWhile,'What are you doing?')}, and I want to improve my <span class="tps" role="group" aria-label="What do you want to improve?">${Object.entries(TYPE).map(([k,v])=>`<label class="tp"><input type="checkbox" data-focus="${k}" ${S.focus.includes(k)?'checked':''}>${v.toLowerCase()}</label>`).join('')}</span>.</p>
     ${S.focus.length?'':'<p class="meta" style="margin:6px 0 0">Nothing ticked means a mix of all three.</p>'}
@@ -626,10 +635,11 @@ $('#view').addEventListener('click',e=>{
   else if(a==='libt'){S.libType=b.dataset.v;render()}
   else if(a==='more'){S.open=S.open===b.dataset.id?null:b.dataset.id;render()}
   else if(a==='cant'&&h&&h.pick){skipMove(h.pick.name);h.pinned=false;setPick(h,freshPick(h));saveHabit(h)}
+  else if(a==='plandone'){const v=b.dataset.v;S.planDone=S.planDone.includes(v)?S.planDone.filter(x=>x!==v):[...S.planDone,v];render()}
   else if(a==='plancant'){skipMove(b.dataset.v);S.reshuffle=true;render()}
   else if(a==='lim'){const k=b.dataset.v;S.limits=S.limits.includes(k)?S.limits.filter(x=>x!==k):[...S.limits,k];saveFocus();rollDay();render()}
   else if(a==='unskip'){S.skip=S.skip.filter(x=>x!==b.dataset.v);saveFocus();render();toast('“'+b.dataset.v+'” is back in the mix')}
-  else if(a==='planlog'&&S.plan&&S.plan.moves){const w=(S.madWhile||'').trim();S.extras=[...S.extras,{id:uid(),date:today(),name:w.charAt(0).toUpperCase()+w.slice(1),moves:S.plan.moves.map(m=>m.n)}];saveFocus();S.madWhile='';S.posManual=false;S.libPos='all';toast('Nice. Added to today');location.hash='#today'}
+  else if(a==='planlog'&&S.plan&&S.plan.moves){const w=(S.madWhile||'').trim();S.extras=[...S.extras,{id:uid(),date:today(),name:w.charAt(0).toUpperCase()+w.slice(1),moves:S.planDone.length?S.planDone.slice():S.plan.moves.map(m=>m.n)}];S.planDone=[];saveFocus();S.madWhile='';S.posManual=false;S.libPos='all';toast('Nice. Added to today');location.hash='#today'}
   else if(a==='unlog'){S.extras=S.extras.filter(x=>x.id!==b.dataset.v);saveFocus();render()}
   else if(a==='safeok'){safeSeen=true;try{localStorage.setItem('mwy.safe','1')}catch(e){}render()}
   else if(a==='reshuffle'){S.reshuffle=true;render()}
